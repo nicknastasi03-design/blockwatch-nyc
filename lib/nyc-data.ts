@@ -9,9 +9,9 @@ import {
 
 const FETCH_TIMEOUT_MS = 11000;
 
-async function fetchOnce<T>(url: string): Promise<T> {
+async function fetchOnce<T>(url: string, timeoutMs = FETCH_TIMEOUT_MS): Promise<T> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   const headers: Record<string, string> = {
     Accept: "application/json",
@@ -40,16 +40,26 @@ async function fetchOnce<T>(url: string): Promise<T> {
   }
 }
 
-// NYC Open Data is occasionally flaky (503s / slow responses), so retry once.
+// NYC Open Data is occasionally flaky (503s / slow responses). Retry within a
+// total time budget that stays under the route's 30s maxDuration.
+const TOTAL_BUDGET_MS = 24000;
+
 async function fetchJson<T>(url: string): Promise<T> {
-  try {
-    return await fetchOnce<T>(url);
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : "";
-    if (msg.startsWith("HTTP 4") && msg !== "HTTP 429") throw err;
-    await new Promise((r) => setTimeout(r, 600));
-    return fetchOnce<T>(url);
+  const deadline = Date.now() + TOTAL_BUDGET_MS;
+  let lastErr: unknown;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const remaining = deadline - Date.now();
+    if (remaining < 2500) break;
+    try {
+      return await fetchOnce<T>(url, Math.min(FETCH_TIMEOUT_MS, remaining));
+    } catch (err) {
+      lastErr = err;
+      const msg = err instanceof Error ? err.message : "";
+      if (msg.startsWith("HTTP 4") && msg !== "HTTP 429") throw err; // not retryable
+      await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
+    }
   }
+  throw lastErr instanceof Error ? lastErr : new Error("Temporarily unavailable");
 }
 
 const STREET_SUFFIX: Record<string, string> = {
