@@ -18,35 +18,43 @@ export function buildAddressReport(params: {
 }): AddressReport {
   const { location, permits, complaints311, hpdViolations, liquorLicenses, feedStatuses } = params;
 
-  const noiseCount = complaints311.filter((c) =>
-    c.complaintType.toLowerCase().includes("noise")
-  ).length;
-  const openHpd = hpdViolations.filter((v) => v.status.toLowerCase() === "open").length;
-  const classCHpd = hpdViolations.filter((v) => v.classType === "C").length;
+  const noiseCount = complaints311.filter((c) => /noise/i.test(c.complaintType)).length;
+  const otherComplaints = complaints311.length - noiseCount;
+  const open = hpdViolations.filter((v) => v.status.toLowerCase() === "open");
+  const openHpd = open.length;
+  const classC = open.filter((v) => v.classType === "C").length;
+  const classB = open.filter((v) => v.classType === "B").length;
+  const classA = open.filter((v) => v.classType === "A").length;
+  const classCHpd = classC;
   const heavyPermits = permits.filter((p) =>
-    /(demolition|new building|major|scaffold)/i.test(p.plainEnglish)
+    /(demolition|new building|sidewalk shed|scaffold)/i.test(p.plainEnglish)
   ).length;
+  const routinePermits = permits.length - heavyPermits;
 
-  let score = 10;
-  score += Math.min(30, permits.length * 4 + heavyPermits * 5);
-  score += Math.min(25, noiseCount * 3 + complaints311.length);
-  score += Math.min(25, openHpd * 2 + classCHpd * 4);
-  score += Math.min(10, liquorLicenses.length * 2);
-  score = Math.min(100, Math.max(5, score));
+  const unavailable = feedStatuses.filter((f) => !f.ok);
+  const partial = unavailable.length > 0;
+
+  // Weighted, capped components so no single noisy source dominates.
+  let score = 5;
+  score += Math.min(20, heavyPermits * 5) + Math.min(15, routinePermits * 1.5);
+  score += Math.min(15, noiseCount * 0.5) + Math.min(5, otherComplaints * 0.25);
+  score += Math.min(25, classC * 4 + classB * 1.5 + classA * 0.5);
+  score += Math.min(6, liquorLicenses.length);
+  score = Math.round(Math.min(100, Math.max(3, score)));
 
   let riskLevel: AddressReport["riskLevel"] = "Low";
-  if (score >= 70) riskLevel = "High";
+  if (score >= 65) riskLevel = "High";
   else if (score >= 45) riskLevel = "Elevated";
   else if (score >= 25) riskLevel = "Moderate";
 
   const highlights: string[] = [];
   if (permits.length > 0) {
     highlights.push(
-      `${permits.length} active or recent DOB/scaffold permit${permits.length > 1 ? "s" : ""} within 250 ft.`
+      `${permits.length} active construction permit${permits.length > 1 ? "s" : ""} within 250 ft${heavyPermits ? ` (${heavyPermits} heavy: demolition, new building or sidewalk shed)` : ""}.`
     );
   }
   if (noiseCount > 0) {
-    highlights.push(`${noiseCount} noise-related 311 complaints nearby in the last 180 days.`);
+    highlights.push(`${noiseCount} noise complaint${noiseCount > 1 ? "s" : ""} to 311 nearby in the last 180 days.`);
   }
   if (openHpd > 0) {
     highlights.push(
@@ -54,10 +62,14 @@ export function buildAddressReport(params: {
     );
   }
   if (liquorLicenses.length > 0) {
-    highlights.push(`${liquorLicenses.length} active liquor-licensed venue${liquorLicenses.length > 1 ? "s" : ""} nearby.`);
+    highlights.push(`${liquorLicenses.length} active liquor-licensed venue${liquorLicenses.length > 1 ? "s" : ""} on this street.`);
   }
   if (highlights.length === 0) {
-    highlights.push("No major construction, noise spikes, or open building violations detected in available feeds.");
+    highlights.push(
+      partial
+        ? "Nothing flagged in the sources we could reach right now."
+        : "No major construction, noise spikes, or open building violations found nearby."
+    );
   }
 
   const headline =
@@ -67,6 +79,8 @@ export function buildAddressReport(params: {
       ? "Notable construction, noise, or building maintenance activity nearby."
       : riskLevel === "Moderate"
       ? "Typical NYC block activity — a few items worth checking."
+      : partial
+      ? "Low activity in the sources we could reach — some feeds are temporarily unavailable."
       : "Relatively quiet block across checked NYC public records.";
 
   return {
@@ -80,6 +94,7 @@ export function buildAddressReport(params: {
     hpdViolations,
     liquorLicenses,
     feedStatuses,
+    partial,
     generatedAt: new Date().toISOString(),
   };
 }

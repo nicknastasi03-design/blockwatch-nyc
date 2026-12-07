@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
       text
     )}&size=6`;
     const res = await fetch(url, {
-      headers: { Accept: "application/json", "User-Agent": "BlockWatchNYC/1.0" },
+      headers: { Accept: "application/json", "User-Agent": "CheckMyBlock/1.0" },
       next: { revalidate: 3600 },
     });
     if (!res.ok) {

@@ -7,15 +7,15 @@ import {
   PermitRecord,
 } from "./types";
 
-const FETCH_TIMEOUT_MS = 8500;
+const FETCH_TIMEOUT_MS = 11000;
 
-async function fetchJson<T>(url: string): Promise<T> {
+async function fetchOnce<T>(url: string): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
 
   const headers: Record<string, string> = {
     Accept: "application/json",
-    "User-Agent": "BlockWatchNYC/1.0",
+    "User-Agent": "CheckMyBlock/1.0",
   };
   if (process.env.NYC_OPEN_DATA_APP_TOKEN) {
     headers["X-App-Token"] = process.env.NYC_OPEN_DATA_APP_TOKEN;
@@ -25,35 +25,107 @@ async function fetchJson<T>(url: string): Promise<T> {
     const res = await fetch(url, {
       headers,
       signal: controller.signal,
-      next: { revalidate: 3600 },
+      next: { revalidate: 1800 },
     });
-    if (!res.ok) {
-      throw new Error(`HTTP ${res.status}`);
-    }
+    if (res.status === 429) throw new Error("Rate limited");
+    if (!res.ok) throw new Error(res.status >= 500 ? "Temporarily unavailable" : `HTTP ${res.status}`);
     return (await res.json()) as T;
+  } catch (err) {
+    if (err instanceof Error && err.name === "AbortError") {
+      throw new Error("Timed out");
+    }
+    throw err;
   } finally {
     clearTimeout(timer);
   }
 }
 
+// NYC Open Data is occasionally flaky (503s / slow responses), so retry once.
+async function fetchJson<T>(url: string): Promise<T> {
+  try {
+    return await fetchOnce<T>(url);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : "";
+    if (msg.startsWith("HTTP 4") && msg !== "HTTP 429") throw err;
+    await new Promise((r) => setTimeout(r, 600));
+    return fetchOnce<T>(url);
+  }
+}
+
+const STREET_SUFFIX: Record<string, string> = {
+  st: "street", street: "street", ave: "avenue", av: "avenue", avenue: "avenue",
+  rd: "road", road: "road", blvd: "boulevard", boulevard: "boulevard",
+  pl: "place", place: "place", pkwy: "parkway", parkway: "parkway",
+  dr: "drive", drive: "drive", ln: "lane", lane: "lane", ct: "court", court: "court",
+  sq: "square", square: "square", ter: "terrace", terrace: "terrace",
+  way: "way", plz: "plaza", plaza: "plaza", expy: "expressway", expressway: "expressway",
+};
+
+function streetTokens(raw: string): string[] {
+  return raw
+    .toLowerCase()
+    .replace(/[.,]/g, " ")
+    .replace(/\b(\d+)(st|nd|rd|th)\b/g, "$1")
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((t) => STREET_SUFFIX[t] || t);
+}
+
+function boroughHint(query: string): string | null {
+  const q = query.toLowerCase();
+  if (/\b(brooklyn|bklyn)\b/.test(q)) return "Brooklyn";
+  if (/\bqueens\b/.test(q)) return "Queens";
+  if (/\bbronx\b/.test(q)) return "Bronx";
+  if (/\bstaten island\b/.test(q)) return "Staten Island";
+  if (/\bmanhattan\b/.test(q)) return "Manhattan";
+  return null;
+}
+
+type GeoFeature = {
+  geometry?: { coordinates?: [number, number] };
+  properties?: {
+    label?: string;
+    borough?: string;
+    neighbourhood?: string;
+    postalcode?: string;
+    addendum?: { pad?: { bin?: string; bbl?: string } };
+  };
+};
+
+// GeoSearch is fuzzy: "600 Washington Ave, Brooklyn" can come back as a different
+// street in Manhattan. Only accept a result whose house number, street and borough
+// actually match what the user typed.
+function matchesQuery(feat: GeoFeature, query: string): boolean {
+  const input = query.split(",")[0].trim();
+  const m = input.match(/^([\d][\d-]*[a-z]?)\s+(.+)$/i);
+  const label = feat.properties?.label || "";
+  const hint = boroughHint(query);
+  if (hint && feat.properties?.borough && feat.properties.borough !== hint) return false;
+  if (!m) return true; // landmark / non-numeric query: trust GeoSearch ranking
+
+  const house = m[1].toLowerCase();
+  const wanted = streetTokens(m[2]);
+  const got = label.split(",")[0].trim().match(/^([\d][\d-]*[a-z]?)\s+(.+)$/i);
+  if (!got || got[1].toLowerCase() !== house) return false;
+  const have = streetTokens(got[2]);
+
+  const wantedHasSuffix = Object.values(STREET_SUFFIX).includes(wanted[wanted.length - 1]);
+  const trim = (t: string[]) =>
+    Object.values(STREET_SUFFIX).includes(t[t.length - 1]) ? t.slice(0, -1) : t;
+  return wantedHasSuffix
+    ? wanted.join(" ") === have.join(" ")
+    : trim(wanted).join(" ") === trim(have).join(" ");
+}
+
 export async function geocodeNycAddress(query: string): Promise<GeoLocation | null> {
   const url = `https://geosearch.planninglabs.nyc/v2/search?text=${encodeURIComponent(
     query
-  )}&size=1`;
-  const data = await fetchJson<{
-    features?: Array<{
-      geometry?: { coordinates?: [number, number] };
-      properties?: {
-        label?: string;
-        borough?: string;
-        neighbourhood?: string;
-        postalcode?: string;
-        addendum?: { pad?: { bin?: string; bbl?: string } };
-      };
-    }>;
-  }>(url);
+  )}&size=6`;
+  const data = await fetchJson<{ features?: GeoFeature[] }>(url);
 
-  const feat = data.features?.[0];
+  const feat = (data.features || []).find(
+    (f) => f.geometry?.coordinates && f.properties?.label && matchesQuery(f, query)
+  );
   if (!feat?.geometry?.coordinates || !feat.properties?.label) {
     return null;
   }
@@ -72,22 +144,19 @@ export async function geocodeNycAddress(query: string): Promise<GeoLocation | nu
   };
 }
 
-function translateJobType(rawType?: string, workType?: string): string {
-  const code = (rawType || "").toUpperCase();
-  const work = workType ? ` (${workType})` : "";
-  if (code.includes("DM") || code.includes("DEMOLITION")) {
-    return `Demolition permit${work} — expect heavy noise, dust, and truck traffic`;
-  }
-  if (code.includes("NB") || code.includes("NEW BUILDING")) {
-    return `New building construction${work} — multi-month structural work`;
-  }
-  if (code.includes("ALT-1") || code.includes("ALT1") || code.includes("MAJOR")) {
-    return `Major structural alteration${work} — potential jackhammering & scaffolding`;
-  }
-  if (code.includes("SH") || code.includes("SCAFFOLD")) {
-    return `Sidewalk shed / scaffolding permit — blocked sidewalk & reduced natural light`;
-  }
-  return `${rawType || "Building permit"}${work} — active DOB work filing`;
+function translatePermit(workType = "", description = ""): string {
+  const w = workType.toLowerCase();
+  const d = description.toLowerCase();
+  if (/demoli/.test(d)) return "Demolition work — expect heavy noise, dust and truck traffic";
+  if (/new building/.test(d)) return "New building construction — months of structural work";
+  if (w.includes("shed")) return "Sidewalk shed — covered, darker sidewalk in front of the building";
+  if (w.includes("scaffold")) return "Scaffolding permit — facade or exterior work in progress";
+  if (w.includes("fence")) return "Construction fence — an active job site on the sidewalk";
+  if (w.includes("general construction")) return "General construction or renovation — expect weekday noise";
+  if (w.includes("plumbing")) return "Plumbing work permit";
+  if (w.includes("mechanical") || w.includes("boiler")) return "Mechanical / HVAC work permit";
+  if (w.includes("electric")) return "Electrical work permit";
+  return `${workType || "Building"} permit — active DOB work filing`;
 }
 
 // Bounding box ~250ft (~0.0007 deg lat, ~0.0009 deg lng in NYC)
@@ -116,42 +185,41 @@ export async function fetchNycBlockSignals(location: GeoLocation): Promise<{
     : `latitude between ${minLat} and ${maxLat} AND longitude between ${minLng} and ${maxLng}`;
   const dobUrl = `https://data.cityofnewyork.us/resource/rbx6-tga4.json?$where=${encodeURIComponent(
     dobWhere
-  )}&$order=${encodeURIComponent("issued_date DESC")}&$limit=15`;
+  )}&$order=${encodeURIComponent("issued_date DESC")}&$limit=60`;
 
   // 2. NYC Scaffold Permits (29du-2wzn)
-  const scaffoldWhere = binClause
-    ? binClause
-    : `latitude between ${minLat} and ${maxLat} AND longitude between ${minLng} and ${maxLng}`;
-  const scaffoldUrl = `https://data.cityofnewyork.us/resource/29du-2wzn.json?$where=${encodeURIComponent(
-    scaffoldWhere
-  )}&$limit=10`;
+  const scaffoldUrl = location.bin
+    ? `https://data.cityofnewyork.us/resource/29du-2wzn.json?$where=${encodeURIComponent(
+        `bin__='${location.bin}'`
+      )}&$limit=10`
+    : null;
 
   // 3. 311 Service Requests 2020-Present (erm2-nwe9) - last 180 days within ~250ft
   const sinceDate = new Date(Date.now() - 180 * 86400 * 1000).toISOString().slice(0, 10);
   const s311Where = `created_date >= '${sinceDate}' AND latitude between ${minLat} and ${maxLat} AND longitude between ${minLng} and ${maxLng}`;
   const s311Url = `https://data.cityofnewyork.us/resource/erm2-nwe9.json?$where=${encodeURIComponent(
     s311Where
-  )}&$order=${encodeURIComponent("created_date DESC")}&$limit=25`;
+  )}&$order=${encodeURIComponent("created_date DESC")}&$limit=100`;
 
   // 4. HPD Violations (wvxf-dwi5) - exact building by BIN or street/zip
   const hpdWhere = binClause
-    ? `bin='${location.bin}'`
-    : `zip='${location.postalcode}'`;
+    ? `bin='${location.bin}' AND violationstatus='Open'`
+    : `zip='${location.postalcode}' AND violationstatus='Open'`;
   const hpdUrl = `https://data.cityofnewyork.us/resource/wvxf-dwi5.json?$where=${encodeURIComponent(
     hpdWhere
-  )}&$order=${encodeURIComponent("inspectiondate DESC")}&$limit=20`;
+  )}&$order=${encodeURIComponent("inspectiondate DESC")}&$limit=50`;
 
-  // 5. NY State Liquor Authority Active Licenses (hrkg-kxyn) by zip + street keyword
+  // 5. NY State Liquor Authority Active Licenses (9s3h-dpkz) by zip, filtered to the street below
   const slaWhere = location.postalcode
-    ? `zip='${location.postalcode}'`
-    : `county='Kings'`;
-  const slaUrl = `https://data.ny.gov/resource/hrkg-kxyn.json?$where=${encodeURIComponent(
+    ? `zipcode='${location.postalcode}'`
+    : `premisescounty='Kings'`;
+  const slaUrl = `https://data.ny.gov/resource/9s3h-dpkz.json?$where=${encodeURIComponent(
     slaWhere
-  )}&$limit=20`;
+  )}&$limit=500`;
 
   const [dobRes, scaffoldRes, s311Res, hpdRes, slaRes] = await Promise.allSettled([
     fetchJson<Array<Record<string, string>>>(dobUrl),
-    fetchJson<Array<Record<string, string>>>(scaffoldUrl),
+    scaffoldUrl ? fetchJson<Array<Record<string, string>>>(scaffoldUrl) : Promise.resolve([]),
     fetchJson<Array<Record<string, string>>>(s311Url),
     fetchJson<Array<Record<string, string>>>(hpdUrl),
     fetchJson<Array<Record<string, string>>>(slaUrl),
@@ -161,14 +229,25 @@ export async function fetchNycBlockSignals(location: GeoLocation): Promise<{
   const permits: PermitRecord[] = [];
 
   if (dobRes.status === "fulfilled") {
-    feedStatuses.push({ name: "DOB Approved Permits", ok: true, count: dobRes.value.length });
-    for (const row of dobRes.value) {
+    const today = new Date().toISOString().slice(0, 10);
+    const active = dobRes.value.filter((r) => !r.expired_date || r.expired_date.slice(0, 10) >= today);
+    const seen = new Set<string>();
+    const rows = active.filter((r) => {
+      const key = r.job_filing_number || r.tracking_number || "";
+      if (!key) return true;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    feedStatuses.push({ name: "DOB Approved Permits", ok: true, count: rows.length });
+    for (const row of rows.slice(0, 20)) {
       const sameBuilding = location.bin && row.bin === location.bin;
       permits.push({
-        id: row.job_filing_number || row.tracking_number || Math.random().toString(36).slice(2),
+        id: row.work_permit || row.job_filing_number || row.tracking_number || Math.random().toString(36).slice(2),
         type: "construction",
-        jobType: row.job_type || row.work_type || "Permit",
-        plainEnglish: translateJobType(row.job_type, row.work_type),
+        jobType: row.work_type || "Permit",
+        plainEnglish: translatePermit(row.work_type, row.job_description),
+        description: row.job_description ? row.job_description.slice(0, 140) : undefined,
         status: row.permit_status || "Issued",
         issuedDate: row.issued_date?.slice(0, 10),
         expirationDate: row.expired_date?.slice(0, 10),
@@ -186,20 +265,22 @@ export async function fetchNycBlockSignals(location: GeoLocation): Promise<{
   }
 
   if (scaffoldRes.status === "fulfilled") {
-    feedStatuses.push({ name: "Scaffolding / Sheds", ok: true, count: scaffoldRes.value.length });
-    for (const row of scaffoldRes.value) {
+    // Every row in this dataset is a sidewalk shed (permit_subtype "SH").
+    const live = scaffoldRes.value.filter(
+      (r) => !/expired|cancel|revok|withdrawn|closed/i.test(r.permit_status || "")
+    );
+    feedStatuses.push({ name: "Scaffolding / Sheds", ok: true, count: live.length });
+    live.forEach((row, i) => {
       permits.push({
-        id: row.job__ || row.permit_si_no || Math.random().toString(36).slice(2),
+        id: `shed-${row.job_doc___ || "x"}-${i}`,
         type: "scaffold",
-        jobType: "Sidewalk Shed / Scaffold",
-        plainEnglish: translateJobType("SH", row.permit_type),
+        jobType: "Sidewalk Shed",
+        plainEnglish: translatePermit("Sidewalk shed"),
         status: row.permit_status || "Active",
-        issuedDate: row.issuance_date?.slice(0, 10),
-        expirationDate: row.expiration_date?.slice(0, 10),
         address: [row.house__, row.street_name].filter(Boolean).join(" ") || location.label,
-        distanceLabel: location.bin && row.bin === location.bin ? "This building" : "Nearby",
+        distanceLabel: "This building",
       });
-    }
+    });
   } else {
     feedStatuses.push({
       name: "Scaffolding / Sheds",
@@ -254,19 +335,22 @@ export async function fetchNycBlockSignals(location: GeoLocation): Promise<{
 
   const liquorLicenses: LiquorLicenseRecord[] = [];
   if (slaRes.status === "fulfilled") {
-    const streetToken = location.label.split(",")[0]?.split(" ").slice(1, 3).join(" ").toUpperCase();
-    const nearby = streetToken
-      ? slaRes.value.filter((r) => (r.actual_address_of_premises || "").toUpperCase().includes(streetToken))
-      : slaRes.value;
-    const picked = (nearby.length > 0 ? nearby : slaRes.value).slice(0, 8);
+    // e.g. "725 BERGEN STREET, ..." -> match licensed premises on BERGEN
+    const streetWord = location.label.split(",")[0]?.trim().split(/\s+/)[1]?.toUpperCase();
+    const nearby = streetWord
+      ? slaRes.value.filter((r) =>
+          (r.actualaddressofpremises || "").toUpperCase().includes(streetWord)
+        )
+      : [];
+    const picked = nearby.slice(0, 10);
     feedStatuses.push({ name: "NY Liquor Licenses", ok: true, count: picked.length });
     for (const row of picked) {
       liquorLicenses.push({
-        id: row.license_serial_number || Math.random().toString(36).slice(2),
-        businessName: row.dba || row.premises_name || "Licensed Venue",
-        licenseType: row.license_type_name || row.description || "Liquor License",
-        address: row.actual_address_of_premises || row.city || location.postalcode,
-        expirationDate: row.expiration_date?.slice(0, 10),
+        id: row.licensepermitid || Math.random().toString(36).slice(2),
+        businessName: row.legalname || "Licensed Venue",
+        licenseType: row.description || "Liquor License",
+        address: row.actualaddressofpremises || row.city || location.postalcode,
+        expirationDate: row.expirationdate?.slice(0, 10),
       });
     }
   } else {

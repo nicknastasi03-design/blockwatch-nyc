@@ -14,6 +14,7 @@ export interface PermitRecord {
   type: "construction" | "scaffold";
   jobType: string;
   plainEnglish: string;
+  description?: string;
   status: string;
   issuedDate?: string;
   expirationDate?: string;
@@ -64,5 +65,6 @@ export interface AddressReport {
   hpdViolations: HpdViolationRecord[];
   liquorLicenses: LiquorLicenseRecord[];
   feedStatuses: FeedStatus[];
+  partial: boolean; // true when one or more data sources were unavailable
   generatedAt: string;
 }
