@@ -1,34 +1,142 @@
 @import "tailwindcss";
 
-:root {
-  color-scheme: dark;
+@theme inline {
+  --font-sans: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), "SF Mono", ui-monospace, monospace;
 }
 
-@theme inline {
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+/* =========================================================
+   macOS-Inspired Theme Tokens
+   ========================================================= */
+:root,
+[data-theme="sonoma-dark"] {
+  color-scheme: dark;
+  --cmb-bg: #090b10;
+  --cmb-surface: rgba(22, 26, 36, 0.72);
+  --cmb-surface-solid: #161a24;
+  --cmb-surface-hover: rgba(34, 40, 56, 0.85);
+  --cmb-border: rgba(255, 255, 255, 0.1);
+  --cmb-border-strong: rgba(255, 255, 255, 0.18);
+  --cmb-text: #f5f5f7;
+  --cmb-text-muted: #98a2b3;
+  --cmb-text-subtle: #667085;
+  --cmb-accent: #fbbf24;
+  --cmb-accent-fg: #090b10;
+  --cmb-accent-soft: rgba(251, 191, 36, 0.14);
+  --cmb-ring-track: rgba(255, 255, 255, 0.1);
+  --cmb-glow-1: rgba(251, 191, 36, 0.14);
+  --cmb-glow-2: rgba(56, 189, 248, 0.1);
+  --cmb-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="ventura-light"] {
+  color-scheme: light;
+  --cmb-bg: #f2f2f7;
+  --cmb-surface: rgba(255, 255, 255, 0.82);
+  --cmb-surface-solid: #ffffff;
+  --cmb-surface-hover: rgba(255, 255, 255, 0.98);
+  --cmb-border: rgba(15, 23, 42, 0.09);
+  --cmb-border-strong: rgba(15, 23, 42, 0.18);
+  --cmb-text: #1d1d1f;
+  --cmb-text-muted: #515154;
+  --cmb-text-subtle: #86868b;
+  --cmb-accent: #0071e3;
+  --cmb-accent-fg: #ffffff;
+  --cmb-accent-soft: rgba(0, 113, 227, 0.12);
+  --cmb-ring-track: rgba(15, 23, 42, 0.08);
+  --cmb-glow-1: rgba(0, 113, 227, 0.12);
+  --cmb-glow-2: rgba(52, 199, 89, 0.1);
+  --cmb-shadow: 0 20px 50px -15px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+[data-theme="midnight-glass"] {
+  color-scheme: dark;
+  --cmb-bg: #070612;
+  --cmb-surface: rgba(20, 18, 42, 0.72);
+  --cmb-surface-solid: #14122a;
+  --cmb-surface-hover: rgba(31, 28, 64, 0.85);
+  --cmb-border: rgba(167, 139, 250, 0.18);
+  --cmb-border-strong: rgba(167, 139, 250, 0.3);
+  --cmb-text: #f4f3ff;
+  --cmb-text-muted: #b4b0d6;
+  --cmb-text-subtle: #7c77a6;
+  --cmb-accent: #38bdf8;
+  --cmb-accent-fg: #070612;
+  --cmb-accent-soft: rgba(56, 189, 248, 0.15);
+  --cmb-ring-track: rgba(167, 139, 250, 0.14);
+  --cmb-glow-1: rgba(139, 92, 246, 0.22);
+  --cmb-glow-2: rgba(56, 189, 248, 0.16);
+  --cmb-shadow: 0 24px 60px -15px rgba(4, 3, 18, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="warm-paper"] {
+  color-scheme: light;
+  --cmb-bg: #f6f2ea;
+  --cmb-surface: rgba(255, 252, 246, 0.88);
+  --cmb-surface-solid: #fffcf6;
+  --cmb-surface-hover: #ffffff;
+  --cmb-border: rgba(68, 52, 34, 0.11);
+  --cmb-border-strong: rgba(68, 52, 34, 0.22);
+  --cmb-text: #1c1917;
+  --cmb-text-muted: #57534e;
+  --cmb-text-subtle: #8c857d;
+  --cmb-accent: #d97706;
+  --cmb-accent-fg: #ffffff;
+  --cmb-accent-soft: rgba(217, 119, 6, 0.12);
+  --cmb-ring-track: rgba(68, 52, 34, 0.1);
+  --cmb-glow-1: rgba(217, 119, 6, 0.13);
+  --cmb-glow-2: rgba(16, 185, 129, 0.08);
+  --cmb-shadow: 0 18px 45px -15px rgba(44, 34, 22, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 body {
-  background: #020617;
+  background: var(--cmb-bg);
+  color: var(--cmb-text);
   -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.mac-window {
+  background: var(--cmb-surface);
+  border: 1px solid var(--cmb-border);
+  box-shadow: var(--cmb-shadow);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+}
+
+.mac-card {
+  background: var(--cmb-surface);
+  border: 1px solid var(--cmb-border);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
 }
 
 ::selection {
-  background: rgba(251, 191, 36, 0.35);
+  background: var(--cmb-accent-soft);
 }
 
 :focus-visible {
-  outline: 2px solid #fbbf24;
+  outline: 2px solid var(--cmb-accent);
   outline-offset: 2px;
 }
 
 @keyframes cmb-fade-up {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
-.cmb-fade-up { animation: cmb-fade-up 0.35s ease-out both; }
+
+.cmb-fade-up {
+  animation: cmb-fade-up 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .cmb-fade-up { animation: none; }
+  .cmb-fade-up {
+    animation: none;
+  }
 }
