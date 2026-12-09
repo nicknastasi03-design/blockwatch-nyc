@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import type { AddressReport } from "@/lib/types";
 import BlockRadar from "@/components/BlockRadar";
+import MotionShell from "@/components/MotionShell";
 
 interface Suggestion {
   label: string;
@@ -244,7 +245,8 @@ export default function Home() {
     : [];
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen overflow-x-hidden">
+      <MotionShell />
       {/* Editorial Top Bar */}
       <header
         className="sticky top-0 z-40 border-b"
@@ -337,8 +339,13 @@ export default function Home() {
             >
               NYC Pre-Lease &amp; Block Intelligence
             </div>
-            <h1 className="dk-display text-4xl font-semibold sm:text-6xl">
-              Inspect any NYC block before you sign a lease.
+            <h1 data-reveal-text className="dk-display text-4xl font-semibold sm:text-6xl">
+              <span className="line-mask">
+                <span className="reveal-item">Inspect any NYC block</span>
+              </span>
+              <span className="line-mask">
+                <span className="reveal-item">before you sign a lease.</span>
+              </span>
             </h1>
             <p className="max-w-xl text-base leading-relaxed" style={{ color: "var(--c-muted)" }}>
               Pulls live records within 250 ft of any street address—DOB construction permits,
@@ -377,6 +384,7 @@ export default function Home() {
                 <button
                   type="submit"
                   disabled={loading}
+                  data-magnetic="0.28"
                   className="dk-pill shrink-0 px-4 py-2.5 text-xs font-bold uppercase tracking-wider transition hover:opacity-90 disabled:opacity-60"
                   style={{ background: "var(--c-accent)", color: "var(--c-accent-ink)" }}
                 >
@@ -661,12 +669,15 @@ export default function Home() {
           </section>
         )}
 
-        {/* Sister Tools Directory */}
+        {/* Sister Tools Matrix (teenage.engineering hairline grid + linear spotlight) */}
         <section className="mt-14 border-t pt-8" style={{ borderColor: "var(--c-border)" }}>
           <div className="font-mono text-[11px] font-semibold uppercase tracking-widest" style={{ color: "var(--c-subtle)" }}>
             CheckMyBlock Suite
           </div>
-          <div className="mt-4 grid gap-4 sm:grid-cols-3">
+          <div
+            className="mt-4 grid border-t border-l sm:grid-cols-3"
+            style={{ borderColor: "var(--c-border)" }}
+          >
             {[
               {
                 name: "RentCheck",
@@ -687,7 +698,9 @@ export default function Home() {
               <a
                 key={tool.name}
                 href={tool.href}
-                className="dk-card p-5 transition hover:bg-[var(--c-surface-2)]"
+                data-spotlight
+                className="border-r border-b p-5 transition hover:bg-[var(--c-surface-2)]"
+                style={{ background: "var(--c-surface)", borderColor: "var(--c-border)" }}
               >
                 <div className="flex items-center justify-between">
                   <span className="dk-display text-lg font-semibold">{tool.name}</span>
