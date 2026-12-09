@@ -263,13 +263,22 @@ export default function Home() {
             </a>
 
             <nav className="hidden items-center gap-4 text-xs font-medium md:flex" style={{ color: "var(--c-muted)" }}>
-              <a href="https://rent.checkmyblock.me" className="hover:underline">
+              <a
+                href={`https://rent.checkmyblock.me${report ? `?address=${encodeURIComponent(report.location.label)}` : ""}`}
+                className="hover:underline"
+              >
                 RentCheck
               </a>
-              <a href="https://landlord.checkmyblock.me" className="hover:underline">
+              <a
+                href={`https://landlord.checkmyblock.me${report ? `?address=${encodeURIComponent(report.location.label)}` : ""}`}
+                className="hover:underline"
+              >
                 LandlordCheck
               </a>
-              <a href="https://park.checkmyblock.me" className="hover:underline">
+              <a
+                href={`https://park.checkmyblock.me${report ? `?address=${encodeURIComponent(report.location.label)}` : ""}`}
+                className="hover:underline"
+              >
                 ParkWatch
               </a>
               <span style={{ color: "var(--c-border)" }}>|</span>
