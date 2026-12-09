@@ -341,6 +341,27 @@ export default function Home() {
             </a>
 
             <a
+              href="https://rent.checkmyblock.me"
+              className="hidden items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition hover:opacity-80 lg:inline-flex"
+              style={{ borderColor: "var(--cmb-border)", color: "var(--cmb-text-muted)" }}
+            >
+              RentCheck
+            </a>
+            <a
+              href="https://landlord.checkmyblock.me"
+              className="hidden items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition hover:opacity-80 lg:inline-flex"
+              style={{ borderColor: "var(--cmb-border)", color: "var(--cmb-text-muted)" }}
+            >
+              Landlords
+            </a>
+            <a
+              href="https://park.checkmyblock.me"
+              className="hidden items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition hover:opacity-80 lg:inline-flex"
+              style={{ borderColor: "var(--cmb-border)", color: "var(--cmb-text-muted)" }}
+            >
+              Parking
+            </a>
+            <a
               href="https://nycsubway.app"
               target="_blank"
               rel="noreferrer"
