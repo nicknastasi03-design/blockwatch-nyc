@@ -99,6 +99,7 @@ export default function Home() {
   const [copied, setCopied] = useState(false);
 
   const skipNextAutocomplete = useRef(false);
+  const lookupAbortRef = useRef<AbortController | null>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -150,6 +151,10 @@ export default function Home() {
   const runLookup = useCallback(async (addressToLookup: string) => {
     const clean = addressToLookup.trim();
     if (!clean) return;
+    lookupAbortRef.current?.abort();
+    const controller = new AbortController();
+    lookupAbortRef.current = controller;
+
     skipNextAutocomplete.current = true;
     setQuery(clean);
     setShowSuggestions(false);
@@ -158,7 +163,9 @@ export default function Home() {
     setWaitlist("idle");
 
     try {
-      const res = await fetch(`/api/report?address=${encodeURIComponent(clean)}`);
+      const res = await fetch(`/api/report?address=${encodeURIComponent(clean)}`, {
+        signal: controller.signal,
+      });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Couldn't look up that address.");
       const r = data as AddressReport;
@@ -177,10 +184,13 @@ export default function Home() {
       window.history.replaceState(null, "", `?address=${encodeURIComponent(clean)}`);
       setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
     } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") return;
       setReport(null);
       setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {
-      setLoading(false);
+      if (lookupAbortRef.current === controller) {
+        setLoading(false);
+      }
     }
   }, []);
 
@@ -345,6 +355,11 @@ export default function Home() {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   onFocus={() => suggestions.length > 0 && setShowSuggestions(true)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") setShowSuggestions(false);
+                  }}
+                  aria-label="Search NYC street address"
+                  aria-expanded={showSuggestions && suggestions.length > 0}
                   placeholder="Enter NYC address (e.g. 725 Bergen St, Brooklyn)..."
                   className="w-full bg-transparent py-2.5 text-sm outline-none"
                   style={{ color: "var(--c-ink)" }}
@@ -507,8 +522,13 @@ export default function Home() {
             </aside>
 
             {/* Right Column: Tabbed Inspection Ledger */}
-            <div className="space-y-4">
-              <div className="flex flex-wrap gap-2 border-b pb-3" style={{ borderColor: "var(--c-border)" }}>
+            <div className="space-y-4" aria-live="polite" aria-busy={loading}>
+              <div
+                role="tablist"
+                aria-label="Inspection categories"
+                className="flex flex-wrap gap-2 border-b pb-3"
+                style={{ borderColor: "var(--c-border)" }}
+              >
                 {tabs.map((t) => {
                   const Icon = t.icon;
                   const active = activeTab === t.key;
@@ -516,6 +536,8 @@ export default function Home() {
                     <button
                       key={t.key}
                       type="button"
+                      role="tab"
+                      aria-selected={active}
                       onClick={() => setActiveTab(t.key)}
                       className="dk-pill inline-flex items-center gap-1.5 border px-3.5 py-2 text-xs font-semibold transition"
                       style={{
