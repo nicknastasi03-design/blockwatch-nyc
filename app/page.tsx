@@ -19,6 +19,7 @@ import {
   Wine,
 } from "lucide-react";
 import type { AddressReport } from "@/lib/types";
+import BlockRadar from "@/components/BlockRadar";
 
 interface Suggestion {
   label: string;
@@ -426,8 +427,9 @@ export default function Home() {
         {/* Two-Column Inspection Ledger */}
         {report && riskStyle && (
           <section ref={resultsRef} className="mt-10 grid gap-8 lg:grid-cols-[320px_1fr]">
-            {/* Left Sidebar: Score & Summary */}
+            {/* Left Sidebar: Score, Radar & Summary */}
             <aside className="space-y-4">
+              <BlockRadar report={report} onSelectCategory={(tab) => setActiveTab(tab)} />
               <div className="dk-card p-5 space-y-4">
                 <div className="flex items-center justify-between gap-2 border-b pb-3" style={{ borderColor: "var(--c-border)" }}>
                   <span className="font-mono text-[11px] uppercase tracking-wider" style={{ color: "var(--c-subtle)" }}>
