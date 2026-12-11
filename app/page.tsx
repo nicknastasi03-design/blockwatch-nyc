@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
@@ -108,11 +109,11 @@ export default function Home() {
   useEffect(() => {
     const saved = localStorage.getItem("cmb-drevic-theme") as ThemeId | null;
     if (saved && THEMES.some((t) => t.id === saved)) {
-      setTheme(saved);
       document.documentElement.setAttribute("data-theme", saved);
-    } else {
-      document.documentElement.setAttribute("data-theme", "drevic");
+      const t = setTimeout(() => setTheme(saved), 0);
+      return () => clearTimeout(t);
     }
+    document.documentElement.setAttribute("data-theme", "drevic");
   }, []);
 
   function selectTheme(next: ThemeId) {
@@ -128,8 +129,8 @@ export default function Home() {
     }
     const trimmed = query.trim();
     if (trimmed.length < 3) {
-      setSuggestions([]);
-      return;
+      const t = setTimeout(() => setSuggestions([]), 0);
+      return () => clearTimeout(t);
     }
     const controller = new AbortController();
     const timer = setTimeout(async () => {
@@ -198,7 +199,9 @@ export default function Home() {
 
   useEffect(() => {
     const addr = new URLSearchParams(window.location.search).get("address");
-    if (addr) runLookup(addr);
+    if (!addr) return;
+    const t = setTimeout(() => runLookup(addr), 0);
+    return () => clearTimeout(t);
   }, [runLookup]);
 
   async function copyLink() {
@@ -254,7 +257,7 @@ export default function Home() {
       >
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-6">
-            <a href="/" className="flex items-baseline gap-2">
+            <Link href="/" className="flex items-baseline gap-2">
               <span className="dk-display text-xl font-bold tracking-tight">CheckMyBlock</span>
               <span
                 className="font-mono text-[11px] uppercase tracking-widest"
@@ -262,7 +265,7 @@ export default function Home() {
               >
                 NYC
               </span>
-            </a>
+            </Link>
 
             <nav className="hidden items-center gap-4 text-xs font-medium md:flex" style={{ color: "var(--c-muted)" }}>
               <a
@@ -375,7 +378,9 @@ export default function Home() {
                   onKeyDown={(e) => {
                     if (e.key === "Escape") setShowSuggestions(false);
                   }}
+                  role="combobox"
                   aria-label="Search NYC street address"
+                  aria-controls="address-suggestions"
                   aria-expanded={showSuggestions && suggestions.length > 0}
                   placeholder="Enter NYC address (e.g. 725 Bergen St, Brooklyn)..."
                   className="w-full bg-transparent py-2.5 text-sm outline-none"
