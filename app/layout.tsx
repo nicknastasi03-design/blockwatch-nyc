@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, JetBrains_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
+import NycNowBar from "@/components/NycNowBar";
 
 const dmSans = DM_Sans({ variable: "--font-dm-sans", subsets: ["latin"] });
 const newsreader = Newsreader({
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body
         className={`${dmSans.variable} ${newsreader.variable} ${jetbrainsMono.variable} min-h-screen antialiased`}
       >
+        <NycNowBar current="blockwatch" />
         {children}
       </body>
     </html>

@@ -1,5 +1,6 @@
 "use client";
 
+import { BASE } from "@/lib/base";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -135,7 +136,7 @@ export default function Home() {
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/autocomplete?text=${encodeURIComponent(trimmed)}`, {
+        const res = await fetch(`${BASE}/api/autocomplete?text=${encodeURIComponent(trimmed)}`, {
           signal: controller.signal,
         });
         const data = (await res.json()) as { suggestions?: Suggestion[] };
@@ -166,7 +167,7 @@ export default function Home() {
     setWaitlist("idle");
 
     try {
-      const res = await fetch(`/api/report?address=${encodeURIComponent(clean)}`, {
+      const res = await fetch(`${BASE}/api/report?address=${encodeURIComponent(clean)}`, {
         signal: controller.signal,
       });
       const data = await res.json();
@@ -218,7 +219,7 @@ export default function Home() {
     e.preventDefault();
     setWaitlist("sending");
     try {
-      const res = await fetch("/api/waitlist", {
+      const res = await fetch(`${BASE}/api/waitlist`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, address: report?.location.label }),
