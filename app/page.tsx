@@ -71,7 +71,7 @@ function ScoreRing({ score, color }: { score: number; color: string }) {
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center tabular-nums">
         <span className="text-2xl font-bold leading-none">{score}</span>
-        <span className="mt-0.5 text-[13px] font-medium " style={{ color: "var(--c-subtle)" }}>
+        <span className="mt-0.5 text-[0.8125rem] font-medium " style={{ color: "var(--c-subtle)" }}>
           / 100
         </span>
       </div>
@@ -234,7 +234,7 @@ export default function Home() {
         >
           <div className="space-y-4">
             <div
-              className="text-[13px] font-semibold "
+              className="text-[0.8125rem] font-semibold "
               style={{ color: "var(--c-accent)" }}
             >
               NYC Pre-Lease &amp; Block Intelligence
@@ -287,7 +287,7 @@ export default function Home() {
                   type="submit"
                   disabled={loading}
                   data-magnetic="0.28"
-                  className="nn-key shrink-0 px-4 text-[13px] font-semibold disabled:opacity-60"
+                  className="nn-key shrink-0 px-4 text-[0.8125rem] font-semibold disabled:opacity-60"
                 >
                   {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Inspect"}
                 </button>
@@ -317,7 +317,7 @@ export default function Home() {
             </form>
 
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[13px] " style={{ color: "var(--c-subtle)" }}>
+              <span className="text-[0.8125rem] " style={{ color: "var(--c-subtle)" }}>
                 Presets:
               </span>
               {EXAMPLES.map((addr) => (
@@ -350,7 +350,7 @@ export default function Home() {
               <BlockRadar report={report} onSelectCategory={(tab) => setActiveTab(tab)} />
               <div className="dk-card p-5 space-y-4">
                 <div className="flex items-center justify-between gap-2 border-b pb-3" style={{ borderColor: "var(--c-border)" }}>
-                  <span className="text-[13px] " style={{ color: "var(--c-subtle)" }}>
+                  <span className="text-[0.8125rem] " style={{ color: "var(--c-subtle)" }}>
                     {report.location.bin ? `BIN ${report.location.bin}` : "NYC Block"}
                   </span>
                   <button
@@ -367,7 +367,7 @@ export default function Home() {
                 <div className="flex items-center gap-4">
                   <ScoreRing score={report.riskScore} color={riskStyle.ring} />
                   <div>
-                    <div className="text-[13px] font-semibold">
+                    <div className="text-[0.8125rem] font-semibold">
                       {riskStyle.label}
                     </div>
                     <h2 className="dk-display mt-1 text-xl font-semibold">
@@ -416,7 +416,7 @@ export default function Home() {
                   {report.feedStatuses.map((f) => (
                     <span
                       key={f.name}
-                      className="inline-flex items-center gap-1 text-[11px]"
+                      className="inline-flex items-center gap-1 text-[0.6875rem]"
                       style={{ color: f.ok ? "var(--c-muted)" : "#c98a1b" }}
                     >
                       {f.ok ? (
@@ -432,7 +432,7 @@ export default function Home() {
 
               {/* Block Alerts Box */}
               <div className="dk-card p-5 space-y-3" style={{ background: "var(--c-surface-2)" }}>
-                <div className="flex items-center gap-2 text-[13px] font-semibold ">
+                <div className="flex items-center gap-2 text-[0.8125rem] font-semibold ">
                   <Bell className="h-3.5 w-3.5" style={{ color: "var(--c-accent)" }} />
                   Block Watch Alerts ($4/mo)
                 </div>
@@ -452,7 +452,7 @@ export default function Home() {
                   <button
                     type="submit"
                     disabled={waitlist === "sending"}
-                    className="dk-pill w-full py-2 text-[13px] font-semibold "
+                    className="dk-pill w-full py-2 text-[0.8125rem] font-semibold "
                     style={{ background: "var(--c-accent)", color: "var(--c-accent-ink)" }}
                   >
                     {waitlist === "done" ? "Joined Waitlist" : waitlist === "sending" ? "Saving..." : "Notify Me"}
@@ -503,7 +503,7 @@ export default function Home() {
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-sm font-semibold">{p.address}</span>
                           <span
-                            className="font-mono text-[11px] font-semibold"
+                            className="font-mono text-[0.6875rem] font-semibold"
                             style={{ color: "var(--c-accent)" }}
                           >
                             {p.distanceLabel}
@@ -512,7 +512,7 @@ export default function Home() {
                         <p className="text-sm" style={{ color: "var(--c-muted)" }}>
                           {p.plainEnglish}
                         </p>
-                        <div className="flex flex-wrap gap-3 font-mono text-[11px]" style={{ color: "var(--c-subtle)" }}>
+                        <div className="flex flex-wrap gap-3 font-mono text-[0.6875rem]" style={{ color: "var(--c-subtle)" }}>
                           <span>Status: {p.status}</span>
                           {p.issuedDate && <span>Issued: {p.issuedDate}</span>}
                           {p.expirationDate && <span>Expires: {p.expirationDate}</span>}
@@ -529,7 +529,7 @@ export default function Home() {
                       <div key={c.id} className="p-4 space-y-1">
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-sm font-semibold">{c.complaintType}</span>
-                          <span className="font-mono text-[11px]" style={{ color: "var(--c-subtle)" }}>
+                          <span className="font-mono text-[0.6875rem]" style={{ color: "var(--c-subtle)" }}>
                             {c.createdDate}
                           </span>
                         </div>
@@ -538,7 +538,7 @@ export default function Home() {
                             {c.descriptor}
                           </p>
                         )}
-                        <div className="font-mono text-[11px]" style={{ color: "var(--c-subtle)" }}>
+                        <div className="font-mono text-[0.6875rem]" style={{ color: "var(--c-subtle)" }}>
                           {c.address} · {c.status}
                         </div>
                       </div>
@@ -556,7 +556,7 @@ export default function Home() {
                             <Building2 className="h-4 w-4" style={{ color: "var(--c-accent)" }} />
                             Class {v.classType} · {v.status}
                           </span>
-                          <span className="font-mono text-[11px]" style={{ color: "var(--c-subtle)" }}>
+                          <span className="font-mono text-[0.6875rem]" style={{ color: "var(--c-subtle)" }}>
                             {v.inspectionDate}
                           </span>
                         </div>
@@ -579,7 +579,7 @@ export default function Home() {
                             {l.address}
                           </div>
                         </div>
-                        <span className="font-mono text-[11px]" style={{ color: "var(--c-muted)" }}>
+                        <span className="font-mono text-[0.6875rem]" style={{ color: "var(--c-muted)" }}>
                           {l.licenseType}
                         </span>
                       </div>
@@ -592,7 +592,7 @@ export default function Home() {
 
         {/* Sister Tools Matrix (teenage.engineering hairline grid + linear spotlight) */}
         <section className="mt-14 border-t pt-8" style={{ borderColor: "var(--c-border)" }}>
-          <div className="text-[13px] font-semibold " style={{ color: "var(--c-subtle)" }}>
+          <div className="text-[0.8125rem] font-semibold " style={{ color: "var(--c-subtle)" }}>
             CheckMyBlock Suite
           </div>
           <div

@@ -90,10 +90,10 @@ export default function BlockRadar({ report, onSelectCategory }: BlockRadarProps
   return (
     <div className="dk-card p-4 space-y-3">
       <div className="flex items-center justify-between">
-        <span className="text-[13px] font-semibold " style={{ color: "var(--c-subtle)" }}>
+        <span className="text-[0.8125rem] font-semibold " style={{ color: "var(--c-subtle)" }}>
           250-ft Interactive Block Radar
         </span>
-        <span className="font-mono text-[10px]" style={{ color: "var(--c-muted)" }}>
+        <span className="font-mono text-[0.625rem]" style={{ color: "var(--c-muted)" }}>
           Click any dot
         </span>
       </div>
