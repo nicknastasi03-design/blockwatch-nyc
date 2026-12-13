@@ -1,7 +1,6 @@
 "use client";
 
 import { BASE } from "@/lib/base";
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
@@ -16,13 +15,13 @@ import {
   Loader2,
   MapPin,
   Search,
-  TrainFront,
   Volume2,
   Wine,
 } from "lucide-react";
 import type { AddressReport } from "@/lib/types";
 import BlockRadar from "@/components/BlockRadar";
 import MotionShell from "@/components/MotionShell";
+import ToolDrawing from "@/components/ToolDrawing";
 
 interface Suggestion {
   label: string;
@@ -30,15 +29,6 @@ interface Suggestion {
   neighbourhood: string;
   postalcode: string;
 }
-
-type ThemeId = "drevic" | "blueprint" | "ink" | "clay";
-
-const THEMES: { id: ThemeId; name: string; swatch: string }[] = [
-  { id: "drevic", name: "Paper", swatch: "#087f5b" },
-  { id: "blueprint", name: "Blueprint", swatch: "#1557a0" },
-  { id: "ink", name: "Ink", swatch: "#ffcf4a" },
-  { id: "clay", name: "Clay", swatch: "#b45309" },
-];
 
 const EXAMPLES = [
   "725 Bergen St, Brooklyn, NY",
@@ -53,10 +43,10 @@ const RISK_STYLE: Record<
   AddressReport["riskLevel"],
   { ring: string; label: string }
 > = {
-  Low: { ring: "#087f5b", label: "Low Disruption" },
-  Moderate: { ring: "#ca8a04", label: "Moderate Disruption" },
-  Elevated: { ring: "#d97706", label: "Elevated Disruption" },
-  High: { ring: "#dc2626", label: "High Disruption" },
+  Low: { ring: "var(--c-accent)", label: "Low Disruption" },
+  Moderate: { ring: "#c9a21b", label: "Moderate Disruption" },
+  Elevated: { ring: "#c98a1b", label: "Elevated Disruption" },
+  High: { ring: "#a3281f", label: "High Disruption" },
 };
 
 function ScoreRing({ score, color }: { score: number; color: string }) {
@@ -81,7 +71,7 @@ function ScoreRing({ score, color }: { score: number; color: string }) {
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center tabular-nums">
         <span className="text-2xl font-bold leading-none">{score}</span>
-        <span className="mt-0.5 text-[10px] font-medium uppercase tracking-wider" style={{ color: "var(--c-subtle)" }}>
+        <span className="mt-0.5 text-[13px] font-medium " style={{ color: "var(--c-subtle)" }}>
           / 100
         </span>
       </div>
@@ -90,7 +80,6 @@ function ScoreRing({ score, color }: { score: number; color: string }) {
 }
 
 export default function Home() {
-  const [theme, setTheme] = useState<ThemeId>("drevic");
   const [query, setQuery] = useState("");
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
@@ -106,22 +95,6 @@ export default function Home() {
   const lookupAbortRef = useRef<AbortController | null>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    const saved = localStorage.getItem("cmb-drevic-theme") as ThemeId | null;
-    if (saved && THEMES.some((t) => t.id === saved)) {
-      document.documentElement.setAttribute("data-theme", saved);
-      const t = setTimeout(() => setTheme(saved), 0);
-      return () => clearTimeout(t);
-    }
-    document.documentElement.setAttribute("data-theme", "drevic");
-  }, []);
-
-  function selectTheme(next: ThemeId) {
-    setTheme(next);
-    document.documentElement.setAttribute("data-theme", next);
-    localStorage.setItem("cmb-drevic-theme", next);
-  }
 
   useEffect(() => {
     if (skipNextAutocomplete.current) {
@@ -252,85 +225,8 @@ export default function Home() {
     <div className="min-h-screen overflow-x-hidden">
       <MotionShell />
       {/* Editorial Top Bar */}
-      <header
-        className="sticky top-0 z-40 border-b"
-        style={{ background: "var(--c-surface)", borderColor: "var(--c-border)" }}
-      >
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-6">
-            <Link href="/" className="flex items-baseline gap-2">
-              <span className="dk-display text-xl font-bold tracking-tight">CheckMyBlock</span>
-              <span
-                className="font-mono text-[11px] uppercase tracking-widest"
-                style={{ color: "var(--c-accent)" }}
-              >
-                NYC
-              </span>
-            </Link>
 
-            <nav className="hidden items-center gap-4 text-xs font-medium md:flex" style={{ color: "var(--c-muted)" }}>
-              <a
-                href={`https://rent.checkmyblock.me${report ? `?address=${encodeURIComponent(report.location.label)}` : ""}`}
-                className="hover:underline"
-              >
-                RentCheck
-              </a>
-              <a
-                href={`https://landlord.checkmyblock.me${report ? `?address=${encodeURIComponent(report.location.label)}` : ""}`}
-                className="hover:underline"
-              >
-                LandlordCheck
-              </a>
-              <a
-                href={`https://park.checkmyblock.me${report ? `?address=${encodeURIComponent(report.location.label)}` : ""}`}
-                className="hover:underline"
-              >
-                ParkWatch
-              </a>
-              <span style={{ color: "var(--c-border)" }}>|</span>
-              <a
-                href="https://nycsubway.app"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1 font-semibold hover:underline"
-                style={{ color: "var(--c-ink)" }}
-              >
-                <TrainFront className="h-3.5 w-3.5" style={{ color: "var(--c-accent)" }} />
-                nycsubway.app
-                <ArrowUpRight className="h-3 w-3 opacity-60" />
-              </a>
-            </nav>
-          </div>
-
-          {/* Drevic Theme Switcher */}
-          <div
-            className="dk-pill flex items-center gap-1 border p-1"
-            style={{ borderColor: "var(--c-border)", background: "var(--c-bg)" }}
-          >
-            {THEMES.map((t) => {
-              const active = theme === t.id;
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => selectTheme(t.id)}
-                  className="dk-pill flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold transition"
-                  style={{
-                    background: active ? "var(--c-surface)" : "transparent",
-                    color: active ? "var(--c-ink)" : "var(--c-muted)",
-                    border: active ? "1px solid var(--c-border)" : "1px solid transparent",
-                  }}
-                >
-                  <span className="h-2 w-2 rounded-full" style={{ background: t.swatch }} />
-                  <span className="hidden sm:inline">{t.name}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-6xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14">
+      <main className="mx-auto max-w-5xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14">
         {/* Left-Aligned Editorial Masthead + Search */}
         <section
           className="grid gap-8 border-b pb-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-end"
@@ -338,12 +234,12 @@ export default function Home() {
         >
           <div className="space-y-4">
             <div
-              className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em]"
+              className="text-[13px] font-semibold "
               style={{ color: "var(--c-accent)" }}
             >
               NYC Pre-Lease &amp; Block Intelligence
             </div>
-            <h1 data-reveal-text className="dk-display text-4xl font-semibold sm:text-6xl">
+            <h1 data-reveal-text className="dk-display text-4xl font-semibold sm:text-5xl">
               <span className="line-mask">
                 <span className="reveal-item">Inspect any NYC block</span>
               </span>
@@ -358,6 +254,7 @@ export default function Home() {
           </div>
 
           <div className="space-y-3">
+            <ToolDrawing className="mb-6 hidden lg:block" />
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -366,8 +263,7 @@ export default function Home() {
               className="relative"
             >
               <div
-                className="dk-card flex items-center gap-2 p-1.5"
-                style={{ boxShadow: "0 6px 24px rgba(0,0,0,0.06)" }}
+                className="nn-field"
               >
                 <Search className="ml-2.5 h-4 w-4 shrink-0" style={{ color: "var(--c-subtle)" }} />
                 <input
@@ -391,8 +287,7 @@ export default function Home() {
                   type="submit"
                   disabled={loading}
                   data-magnetic="0.28"
-                  className="dk-pill shrink-0 px-4 py-2.5 text-xs font-bold uppercase tracking-wider transition hover:opacity-90 disabled:opacity-60"
-                  style={{ background: "var(--c-accent)", color: "var(--c-accent-ink)" }}
+                  className="nn-key shrink-0 px-4 text-[13px] font-semibold disabled:opacity-60"
                 >
                   {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Inspect"}
                 </button>
@@ -422,7 +317,7 @@ export default function Home() {
             </form>
 
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--c-subtle)" }}>
+              <span className="text-[13px] " style={{ color: "var(--c-subtle)" }}>
                 Presets:
               </span>
               {EXAMPLES.map((addr) => (
@@ -441,7 +336,7 @@ export default function Home() {
         </section>
 
         {error && (
-          <div className="dk-card mt-6 flex items-center gap-2.5 border-rose-500/50 p-4 text-sm text-rose-600">
+          <div className="dk-card mt-6 flex items-center gap-2.5 border-[var(--c-bad)] p-4 text-sm text-[var(--c-bad)]">
             <AlertTriangle className="h-4 w-4 shrink-0" />
             {error}
           </div>
@@ -455,7 +350,7 @@ export default function Home() {
               <BlockRadar report={report} onSelectCategory={(tab) => setActiveTab(tab)} />
               <div className="dk-card p-5 space-y-4">
                 <div className="flex items-center justify-between gap-2 border-b pb-3" style={{ borderColor: "var(--c-border)" }}>
-                  <span className="font-mono text-[11px] uppercase tracking-wider" style={{ color: "var(--c-subtle)" }}>
+                  <span className="text-[13px] " style={{ color: "var(--c-subtle)" }}>
                     {report.location.bin ? `BIN ${report.location.bin}` : "NYC Block"}
                   </span>
                   <button
@@ -472,7 +367,7 @@ export default function Home() {
                 <div className="flex items-center gap-4">
                   <ScoreRing score={report.riskScore} color={riskStyle.ring} />
                   <div>
-                    <div className="font-mono text-[11px] font-bold uppercase tracking-wider" style={{ color: riskStyle.ring }}>
+                    <div className="text-[13px] font-semibold">
                       {riskStyle.label}
                     </div>
                     <h2 className="dk-display mt-1 text-xl font-semibold">
@@ -497,17 +392,37 @@ export default function Home() {
                   ))}
                 </ul>
 
+                <div className="border-t pt-3 text-sm" style={{ borderColor: "var(--c-border)" }}>
+                  <p className="font-semibold">Check this address in</p>
+                  <div className="mt-1 flex flex-wrap gap-x-4">
+                    {[
+                      ["rent", "RentCheck"],
+                      ["landlord", "Landlord lookup"],
+                      ["park", "ParkWatch"],
+                    ].map(([slug, name]) => (
+                      <a
+                        key={slug}
+                        href={`https://nycnow.app/${slug}?address=${encodeURIComponent(report.location.label)}`}
+                        className="inline-flex min-h-9 items-center font-medium underline underline-offset-4"
+                        style={{ color: "var(--c-accent)" }}
+                      >
+                        {name}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+
                 <div className="flex flex-wrap gap-1.5 border-t pt-3" style={{ borderColor: "var(--c-border)" }}>
                   {report.feedStatuses.map((f) => (
                     <span
                       key={f.name}
                       className="inline-flex items-center gap-1 text-[11px]"
-                      style={{ color: f.ok ? "var(--c-muted)" : "#d97706" }}
+                      style={{ color: f.ok ? "var(--c-muted)" : "#c98a1b" }}
                     >
                       {f.ok ? (
                         <CheckCircle2 className="h-3 w-3" style={{ color: "var(--c-accent)" }} />
                       ) : (
-                        <AlertTriangle className="h-3 w-3 text-amber-500" />
+                        <AlertTriangle className="h-3 w-3 text-[#c98a1b]" />
                       )}
                       {f.name}: {f.ok ? f.count : "Offline"}
                     </span>
@@ -517,7 +432,7 @@ export default function Home() {
 
               {/* Block Alerts Box */}
               <div className="dk-card p-5 space-y-3" style={{ background: "var(--c-surface-2)" }}>
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
+                <div className="flex items-center gap-2 text-[13px] font-semibold ">
                   <Bell className="h-3.5 w-3.5" style={{ color: "var(--c-accent)" }} />
                   Block Watch Alerts ($4/mo)
                 </div>
@@ -537,7 +452,7 @@ export default function Home() {
                   <button
                     type="submit"
                     disabled={waitlist === "sending"}
-                    className="dk-pill w-full py-2 text-xs font-bold uppercase tracking-wider"
+                    className="dk-pill w-full py-2 text-[13px] font-semibold "
                     style={{ background: "var(--c-accent)", color: "var(--c-accent-ink)" }}
                   >
                     {waitlist === "done" ? "Joined Waitlist" : waitlist === "sending" ? "Saving..." : "Notify Me"}
@@ -677,7 +592,7 @@ export default function Home() {
 
         {/* Sister Tools Matrix (teenage.engineering hairline grid + linear spotlight) */}
         <section className="mt-14 border-t pt-8" style={{ borderColor: "var(--c-border)" }}>
-          <div className="font-mono text-[11px] font-semibold uppercase tracking-widest" style={{ color: "var(--c-subtle)" }}>
+          <div className="text-[13px] font-semibold " style={{ color: "var(--c-subtle)" }}>
             CheckMyBlock Suite
           </div>
           <div
@@ -724,7 +639,7 @@ export default function Home() {
           className="mt-14 flex flex-wrap items-center justify-between gap-2 border-t pt-6 text-xs"
           style={{ borderColor: "var(--c-border)", color: "var(--c-muted)" }}
         >
-          <span>Built by Drevic — Need a custom web app or site?</span>
+          <span>Built by Drevic. Need a custom web app or site?</span>
           <a
             href="https://drevic.com?ref=checkmyblock"
             target="_blank"

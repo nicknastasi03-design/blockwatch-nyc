@@ -1,17 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, JetBrains_Mono, Newsreader } from "next/font/google";
+import { Plus_Jakarta_Sans, Outfit } from "next/font/google";
 import "./globals.css";
+import "./nycnow.css";
 import NycNowBar from "@/components/NycNowBar";
 
-const dmSans = DM_Sans({ variable: "--font-dm-sans", subsets: ["latin"] });
-const newsreader = Newsreader({
-  variable: "--font-newsreader",
+const body = Plus_Jakarta_Sans({ variable: "--font-body", subsets: ["latin"] });
+const outfit = Outfit({
+  variable: "--font-outfit",
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
-});
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-mono",
-  subsets: ["latin"],
+  weight: ["600"],
 });
 
 const SITE_URL = "https://www.checkmyblock.me";
@@ -37,14 +34,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f7f5f0",
+  themeColor: "#e9e9e7",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className="scroll-smooth">
       <body
-        className={`${dmSans.variable} ${newsreader.variable} ${jetbrainsMono.variable} min-h-screen antialiased`}
+        className={`${body.variable} ${outfit.variable} min-h-screen antialiased`}
       >
         <NycNowBar current="blockwatch" />
         {children}

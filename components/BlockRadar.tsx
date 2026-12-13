@@ -71,7 +71,7 @@ export default function BlockRadar({ report, onSelectCategory }: BlockRadarProps
       sub: v.description.slice(0, 60),
     })),
     "hpd",
-    "#087f5b",
+    "var(--c-accent)",
     Math.PI,
     36
   );
@@ -90,7 +90,7 @@ export default function BlockRadar({ report, onSelectCategory }: BlockRadarProps
   return (
     <div className="dk-card p-4 space-y-3">
       <div className="flex items-center justify-between">
-        <span className="font-mono text-[10px] font-bold uppercase tracking-widest" style={{ color: "var(--c-subtle)" }}>
+        <span className="text-[13px] font-semibold " style={{ color: "var(--c-subtle)" }}>
           250-ft Interactive Block Radar
         </span>
         <span className="font-mono text-[10px]" style={{ color: "var(--c-muted)" }}>
