@@ -79,6 +79,9 @@ function ScoreRing({ score, color }: { score: number; color: string }) {
   );
 }
 
+// The waitlist route only logs emails, so signups would be lost. Turn on once they are saved.
+const WAITLIST_OPEN: boolean = false;
+
 export default function Home() {
   const [query, setQuery] = useState("");
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
@@ -430,7 +433,8 @@ export default function Home() {
                 </div>
               </div>
 
-              {/* Block Alerts Box */}
+              {/* Block Alerts Box, off until signups are stored somewhere (see WAITLIST_OPEN) */}
+              {WAITLIST_OPEN && (
               <div className="dk-card p-5 space-y-3" style={{ background: "var(--c-surface-2)" }}>
                 <div className="flex items-center gap-2 text-[0.8125rem] font-semibold ">
                   <Bell className="h-3.5 w-3.5" style={{ color: "var(--c-accent)" }} />
@@ -459,6 +463,7 @@ export default function Home() {
                   </button>
                 </form>
               </div>
+              )}
             </aside>
 
             {/* Right Column: Tabbed Inspection Ledger */}
