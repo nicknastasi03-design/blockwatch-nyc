@@ -74,13 +74,13 @@ export function buildAddressReport(params: {
 
   const headline =
     riskLevel === "High"
-      ? "Heavy disruption signals — inspect carefully before signing."
+      ? "Heavy disruption signals. Inspect carefully before signing."
       : riskLevel === "Elevated"
       ? "Notable construction, noise, or building maintenance activity nearby."
       : riskLevel === "Moderate"
-      ? "Typical NYC block activity — a few items worth checking."
+      ? "Typical NYC block activity, with a few items worth checking."
       : partial
-      ? "Low activity in the sources we could reach — some feeds are temporarily unavailable."
+      ? "Low activity in the sources we could reach. Some feeds are temporarily unavailable."
       : "Relatively quiet block across checked NYC public records.";
 
   return {

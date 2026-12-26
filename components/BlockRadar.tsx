@@ -49,7 +49,7 @@ export default function BlockRadar({ report, onSelectCategory }: BlockRadarProps
       sub: p.plainEnglish,
     })),
     "permits",
-    "#d97706",
+    "#e8f3ee",
     -Math.PI / 2,
     46
   );
@@ -60,7 +60,7 @@ export default function BlockRadar({ report, onSelectCategory }: BlockRadarProps
       sub: c.descriptor || c.createdDate,
     })),
     "311",
-    "#dc2626",
+    "#ff8a7d",
     0.4,
     72
   );
@@ -82,13 +82,13 @@ export default function BlockRadar({ report, onSelectCategory }: BlockRadarProps
       sub: l.licenseType,
     })),
     "liquor",
-    "#7c3aed",
+    "#a99bff",
     Math.PI * 1.4,
     92
   );
 
   return (
-    <div className="dk-card p-4 space-y-3">
+    <div className="nn-screen p-4 space-y-3">
       <div className="flex items-center justify-between">
         <span className="text-[0.8125rem] font-semibold " style={{ color: "var(--c-subtle)" }}>
           250-ft Interactive Block Radar

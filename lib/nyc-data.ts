@@ -157,16 +157,16 @@ export async function geocodeNycAddress(query: string): Promise<GeoLocation | nu
 function translatePermit(workType = "", description = ""): string {
   const w = workType.toLowerCase();
   const d = description.toLowerCase();
-  if (/demoli/.test(d)) return "Demolition work — expect heavy noise, dust and truck traffic";
-  if (/new building/.test(d)) return "New building construction — months of structural work";
-  if (w.includes("shed")) return "Sidewalk shed — covered, darker sidewalk in front of the building";
-  if (w.includes("scaffold")) return "Scaffolding permit — facade or exterior work in progress";
-  if (w.includes("fence")) return "Construction fence — an active job site on the sidewalk";
-  if (w.includes("general construction")) return "General construction or renovation — expect weekday noise";
+  if (/demoli/.test(d)) return "Demolition work: expect heavy noise, dust and truck traffic";
+  if (/new building/.test(d)) return "New building construction: months of structural work";
+  if (w.includes("shed")) return "Sidewalk shed: covered, darker sidewalk in front of the building";
+  if (w.includes("scaffold")) return "Scaffolding permit: facade or exterior work in progress";
+  if (w.includes("fence")) return "Construction fence: an active job site on the sidewalk";
+  if (w.includes("general construction")) return "General construction or renovation: expect weekday noise";
   if (w.includes("plumbing")) return "Plumbing work permit";
   if (w.includes("mechanical") || w.includes("boiler")) return "Mechanical / HVAC work permit";
   if (w.includes("electric")) return "Electrical work permit";
-  return `${workType || "Building"} permit — active DOB work filing`;
+  return `${workType || "Building"} permit: active DOB work filing`;
 }
 
 // Bounding box ~250ft (~0.0007 deg lat, ~0.0009 deg lng in NYC)

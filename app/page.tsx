@@ -21,7 +21,7 @@ import {
 import type { AddressReport } from "@/lib/types";
 import BlockRadar from "@/components/BlockRadar";
 import MotionShell from "@/components/MotionShell";
-import ToolDrawing from "@/components/ToolDrawing";
+import ToolModel, { ToolLcd } from "@/components/ToolModel";
 
 interface Suggestion {
   label: string;
@@ -232,8 +232,7 @@ export default function Home() {
       <main className="mx-auto max-w-5xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14">
         {/* Left-Aligned Editorial Masthead + Search */}
         <section
-          className="grid gap-8 border-b pb-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-end"
-          style={{ borderColor: "var(--c-border)" }}
+          className="nn-hero"
         >
           <div className="space-y-4">
             <div
@@ -251,13 +250,15 @@ export default function Home() {
               </span>
             </h1>
             <p className="max-w-xl text-base leading-relaxed" style={{ color: "var(--c-muted)" }}>
-              Pulls live records within 250 ft of any street address—DOB construction permits,
+              Pulls live records within 250 ft of any street address: DOB construction permits,
               sidewalk sheds, 311 noise complaints, HPD violations, and liquor licenses.
             </p>
           </div>
 
-          <div className="space-y-3">
-            <ToolDrawing className="mb-6 hidden lg:block" />
+          <ToolModel slug="blockwatch" />
+          <div className="nn-deck">
+            <ToolLcd label={report?.location.label.split(",")[0]} value={report ? `${report.riskScore}/100` : undefined} note={report ? `${report.riskLevel} disruption within 250 ft` : loading ? "Reading six city records" : "Enter an address to inspect the block"} busy={loading} />
+            <div className="nn-ctl">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -328,12 +329,12 @@ export default function Home() {
                   key={addr}
                   type="button"
                   onClick={() => runLookup(addr)}
-                  className="dk-pill border px-2.5 py-1 text-xs font-medium transition hover:bg-[var(--c-surface-2)]"
-                  style={{ borderColor: "var(--c-border)", color: "var(--c-muted)" }}
+                  className="nn-k"
                 >
                   {addr.replace(", New York, NY", "").replace(", Brooklyn, NY", " · BK")}
                 </button>
               ))}
+            </div>
             </div>
           </div>
         </section>
@@ -351,7 +352,7 @@ export default function Home() {
             {/* Left Sidebar: Score, Radar & Summary */}
             <aside className="space-y-4">
               <BlockRadar report={report} onSelectCategory={(tab) => setActiveTab(tab)} />
-              <div className="dk-card p-5 space-y-4">
+              <div className="nn-sheet p-5 space-y-4">
                 <div className="flex items-center justify-between gap-2 border-b pb-3" style={{ borderColor: "var(--c-border)" }}>
                   <span className="text-[0.8125rem] " style={{ color: "var(--c-subtle)" }}>
                     {report.location.bin ? `BIN ${report.location.bin}` : "NYC Block"}
@@ -484,12 +485,7 @@ export default function Home() {
                       role="tab"
                       aria-selected={active}
                       onClick={() => setActiveTab(t.key)}
-                      className="dk-pill inline-flex items-center gap-1.5 border px-3.5 py-2 text-xs font-semibold transition"
-                      style={{
-                        background: active ? "var(--c-ink)" : "var(--c-surface)",
-                        color: active ? "var(--c-bg)" : "var(--c-muted)",
-                        borderColor: active ? "var(--c-ink)" : "var(--c-border)",
-                      }}
+                      className="nn-k"
                     >
                       <Icon className="h-3.5 w-3.5" />
                       {t.label} ({t.count})
@@ -498,7 +494,7 @@ export default function Home() {
                 })}
               </div>
 
-              <div className="dk-card divide-y overflow-hidden" style={{ borderColor: "var(--c-border)" }}>
+              <div className="nn-sheet divide-y overflow-hidden" style={{ borderColor: "var(--c-border)" }}>
                 {activeTab === "permits" &&
                   (report.permits.length === 0 ? (
                     <EmptyRow text="No active DOB or sidewalk shed permits returned within 250 ft." />
@@ -601,8 +597,7 @@ export default function Home() {
             CheckMyBlock Suite
           </div>
           <div
-            className="mt-4 grid border-t border-l sm:grid-cols-3"
-            style={{ borderColor: "var(--c-border)" }}
+            className="mt-4 grid gap-x-8 gap-y-2 sm:grid-cols-3"
           >
             {[
               {
@@ -625,8 +620,7 @@ export default function Home() {
                 key={tool.name}
                 href={tool.href}
                 data-spotlight
-                className="border-r border-b p-5 transition hover:bg-[var(--c-surface-2)]"
-                style={{ background: "var(--c-surface)", borderColor: "var(--c-border)" }}
+                className="nn-sheet block"
               >
                 <div className="flex items-center justify-between">
                   <span className="dk-display text-lg font-semibold">{tool.name}</span>
