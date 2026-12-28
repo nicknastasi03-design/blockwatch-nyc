@@ -32,7 +32,7 @@ interface Suggestion {
 
 const EXAMPLES = [
   "725 Bergen St, Brooklyn, NY",
-  "600 Washington Ave, Brooklyn, NY",
+  "620 Washington Ave, Brooklyn, NY",
   "200 Eastern Pkwy, Brooklyn, NY",
   "1 Hanson Pl, Brooklyn, NY",
 ];

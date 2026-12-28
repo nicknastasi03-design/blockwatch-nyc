@@ -1,151 +1,53 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useMemo } from "react";
+import CityMap, { type MapPlace } from "@/components/CityMap";
 import type { AddressReport } from "@/lib/types";
 
-interface BlockRadarProps {
-  report: AddressReport;
-  onSelectCategory: (tab: "permits" | "311" | "hpd" | "liquor") => void;
-}
+type Tab = "permits" | "311" | "hpd" | "liquor";
+const KINDS: Array<{ tab: Tab; label: string; one: string; many: string; color: string }> = [
+  { tab: "permits", label: "Permits", one: "work permit", many: "work permits", color: "#ffffff" },
+  { tab: "311", label: "311 complaints", one: "311 complaint", many: "311 complaints", color: "#ff8a7d" },
+  { tab: "liquor", label: "Liquor licenses", one: "liquor license", many: "liquor licenses", color: "#b9adff" },
+];
 
-interface RadarDot {
-  id: string;
-  label: string;
-  sub: string;
-  tab: "permits" | "311" | "hpd" | "liquor";
-  color: string;
-  x: number;
-  y: number;
-}
+const tidy = (s: string) => s.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase());
 
-export default function BlockRadar({ report, onSelectCategory }: BlockRadarProps) {
-  const [hovered, setHovered] = useState<RadarDot | null>(null);
-
-  const dots: RadarDot[] = [];
-  const place = (
-    items: Array<{ id: string; label: string; sub: string }>,
-    tab: RadarDot["tab"],
-    color: string,
-    baseAngle: number,
-    radius: number
-  ) => {
-    items.slice(0, 6).forEach((item, idx) => {
-      const angle = baseAngle + idx * 0.42;
-      const r = radius + (idx % 2) * 14;
-      dots.push({
-        ...item,
-        tab,
-        color,
-        x: 140 + Math.cos(angle) * r,
-        y: 140 + Math.sin(angle) * r,
-      });
+/** Every record at its real spot. Records at one address share a dot, and a bigger dot means more of them. */
+export default function BlockRadar({ report, onSelectCategory }: { report: AddressReport; onSelectCategory: (tab: Tab) => void }) {
+  const { lat, lng } = report.location;
+  const places = useMemo(() => {
+    const spots = new Map<string, MapPlace & { count: number; what: Set<string> }>();
+    const add = (tab: Tab, at: [number, number] | undefined, name: string, what: string) => {
+      if (!at) return;
+      const id = `${tab}|${at[0].toFixed(5)},${at[1].toFixed(5)}`;
+      const s = spots.get(id) ?? { id, p: at, n: tidy(name), c: KINDS.find((k) => k.tab === tab)!.color, count: 0, what: new Set<string>() };
+      s.count++;
+      s.what.add(what);
+      spots.set(id, s);
+    };
+    report.permits.forEach((x) => add("permits", x.at, x.address, x.jobType));
+    report.complaints311.forEach((x) => add("311", x.at, x.address, x.complaintType));
+    report.liquorLicenses.forEach((x) => add("liquor", x.at, x.businessName, x.licenseType));
+    return [...spots.values()].map((s) => {
+      const k = KINDS.find((x) => s.id.startsWith(x.tab + "|"))!;
+      return { id: s.id, p: s.p, n: s.n, c: s.c, size: Math.min(2, 1 + (s.count - 1) * 0.12), t: `${s.count} ${s.count === 1 ? k.one : k.many}: ${[...s.what].slice(0, 3).join(", ")}` };
     });
-  };
-
-  place(
-    report.permits.map((p) => ({
-      id: `p-${p.id}`,
-      label: p.address,
-      sub: p.plainEnglish,
-    })),
-    "permits",
-    "#e8f3ee",
-    -Math.PI / 2,
-    46
-  );
-  place(
-    report.complaints311.map((c) => ({
-      id: `c-${c.id}`,
-      label: c.complaintType,
-      sub: c.descriptor || c.createdDate,
-    })),
-    "311",
-    "#ff8a7d",
-    0.4,
-    72
-  );
-  place(
-    report.hpdViolations.map((v) => ({
-      id: `h-${v.id}`,
-      label: `Class ${v.classType} HPD`,
-      sub: v.description.slice(0, 60),
-    })),
-    "hpd",
-    "var(--c-accent)",
-    Math.PI,
-    36
-  );
-  place(
-    report.liquorLicenses.map((l) => ({
-      id: `l-${l.id}`,
-      label: l.businessName,
-      sub: l.licenseType,
-    })),
-    "liquor",
-    "#a99bff",
-    Math.PI * 1.4,
-    92
-  );
+  }, [report]);
+  const me = useMemo(() => [lat, lng] as [number, number], [lat, lng]);
+  const pick = useCallback((id: string) => onSelectCategory(id.split("|")[0] as Tab), [onSelectCategory]);
 
   return (
-    <div className="nn-screen p-4 space-y-3">
-      <div className="flex items-center justify-between">
-        <span className="text-[0.8125rem] font-semibold " style={{ color: "var(--c-subtle)" }}>
-          250-ft Interactive Block Radar
-        </span>
-        <span className="font-mono text-[0.625rem]" style={{ color: "var(--c-muted)" }}>
-          Click any dot
-        </span>
-      </div>
-
-      <div className="relative mx-auto w-full max-w-[260px]">
-        <svg viewBox="0 0 280 280" className="w-full h-auto">
-          <circle cx="140" cy="140" r="115" fill="none" stroke="var(--c-border)" strokeDasharray="4 4" />
-          <circle cx="140" cy="140" r="78" fill="none" stroke="var(--c-border)" strokeDasharray="3 3" />
-          <circle cx="140" cy="140" r="42" fill="none" stroke="var(--c-border)" />
-          <line x1="25" y1="140" x2="255" y2="140" stroke="var(--c-border)" strokeWidth="0.6" />
-          <line x1="140" y1="25" x2="140" y2="255" stroke="var(--c-border)" strokeWidth="0.6" />
-
-          {/* Center Building */}
-          <circle cx="140" cy="140" r="9" fill="var(--c-ink)" />
-          <circle cx="140" cy="140" r="4" fill="var(--c-accent)" />
-
-          {dots.map((d) => (
-            <g
-              key={d.id}
-              onMouseEnter={() => setHovered(d)}
-              onClick={() => onSelectCategory(d.tab)}
-              className="cursor-pointer"
-            >
-              <circle
-                cx={d.x}
-                cy={d.y}
-                r={hovered?.id === d.id ? 8 : 5.5}
-                fill={d.color}
-                stroke="var(--c-surface)"
-                strokeWidth="1.5"
-                style={{ transition: "r 150ms ease" }}
-              />
-            </g>
-          ))}
-        </svg>
-      </div>
-
-      <div
-        className="min-h-[42px] rounded-lg px-3 py-2 text-xs"
-        style={{ background: "var(--c-surface-2)", color: "var(--c-ink)" }}
-      >
-        {hovered ? (
-          <>
-            <div className="font-semibold">{hovered.label}</div>
-            <div className="truncate opacity-80">{hovered.sub}</div>
-          </>
-        ) : (
-          <div className="opacity-75">
-            Hover or click a radar dot to inspect permits, 311 noise, HPD, or nightlife.
-          </div>
-        )}
-      </div>
+    <div className="nn-screen space-y-3 p-4">
+      <p className="text-[0.8125rem] font-semibold" style={{ color: "var(--c-ink)" }}>What&apos;s around the building</p>
+      <CityMap base="/blockwatch" label="Map of permits, complaints and licenses near this address" me={me} places={places} miles={0.07} onSelect={pick} plain />
+      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs" style={{ color: "var(--c-ink)" }}>
+        {KINDS.map((k) => (
+          <li key={k.tab} className="flex items-center gap-1.5">
+            <i className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: k.color }} /> {k.label}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

@@ -20,6 +20,7 @@ export interface PermitRecord {
   expirationDate?: string;
   address: string;
   distanceLabel: string;
+  at?: [number, number]; // latitude, longitude
 }
 
 export interface Complaint311Record {
@@ -29,6 +30,7 @@ export interface Complaint311Record {
   createdDate: string;
   status: string;
   address: string;
+  at?: [number, number];
 }
 
 export interface HpdViolationRecord {
@@ -44,6 +46,7 @@ export interface LiquorLicenseRecord {
   businessName: string;
   licenseType: string;
   address: string;
+  at?: [number, number];
   expirationDate?: string;
 }
 

@@ -1,3 +1,4 @@
+import { pickAddress } from "./address";
 import {
   Complaint311Record,
   FeedStatus,
@@ -62,35 +63,6 @@ async function fetchJson<T>(url: string): Promise<T> {
   throw lastErr instanceof Error ? lastErr : new Error("Temporarily unavailable");
 }
 
-const STREET_SUFFIX: Record<string, string> = {
-  st: "street", street: "street", ave: "avenue", av: "avenue", avenue: "avenue",
-  rd: "road", road: "road", blvd: "boulevard", boulevard: "boulevard",
-  pl: "place", place: "place", pkwy: "parkway", parkway: "parkway",
-  dr: "drive", drive: "drive", ln: "lane", lane: "lane", ct: "court", court: "court",
-  sq: "square", square: "square", ter: "terrace", terrace: "terrace",
-  way: "way", plz: "plaza", plaza: "plaza", expy: "expressway", expressway: "expressway",
-};
-
-function streetTokens(raw: string): string[] {
-  return raw
-    .toLowerCase()
-    .replace(/[.,]/g, " ")
-    .replace(/\b(\d+)(st|nd|rd|th)\b/g, "$1")
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((t) => STREET_SUFFIX[t] || t);
-}
-
-function boroughHint(query: string): string | null {
-  const q = query.toLowerCase();
-  if (/\b(brooklyn|bklyn)\b/.test(q)) return "Brooklyn";
-  if (/\bqueens\b/.test(q)) return "Queens";
-  if (/\bbronx\b/.test(q)) return "Bronx";
-  if (/\bstaten island\b/.test(q)) return "Staten Island";
-  if (/\bmanhattan\b/.test(q)) return "Manhattan";
-  return null;
-}
-
 type GeoFeature = {
   geometry?: { coordinates?: [number, number] };
   properties?: {
@@ -102,40 +74,13 @@ type GeoFeature = {
   };
 };
 
-// GeoSearch is fuzzy: "600 Washington Ave, Brooklyn" can come back as a different
-// street in Manhattan. Only accept a result whose house number, street and borough
-// actually match what the user typed.
-function matchesQuery(feat: GeoFeature, query: string): boolean {
-  const input = query.split(",")[0].trim();
-  const m = input.match(/^([\d][\d-]*[a-z]?)\s+(.+)$/i);
-  const label = feat.properties?.label || "";
-  const hint = boroughHint(query);
-  if (hint && feat.properties?.borough && feat.properties.borough !== hint) return false;
-  if (!m) return true; // landmark / non-numeric query: trust GeoSearch ranking
-
-  const house = m[1].toLowerCase();
-  const wanted = streetTokens(m[2]);
-  const got = label.split(",")[0].trim().match(/^([\d][\d-]*[a-z]?)\s+(.+)$/i);
-  if (!got || got[1].toLowerCase() !== house) return false;
-  const have = streetTokens(got[2]);
-
-  const wantedHasSuffix = Object.values(STREET_SUFFIX).includes(wanted[wanted.length - 1]);
-  const trim = (t: string[]) =>
-    Object.values(STREET_SUFFIX).includes(t[t.length - 1]) ? t.slice(0, -1) : t;
-  return wantedHasSuffix
-    ? wanted.join(" ") === have.join(" ")
-    : trim(wanted).join(" ") === trim(have).join(" ");
-}
-
 export async function geocodeNycAddress(query: string): Promise<GeoLocation | null> {
   const url = `https://geosearch.planninglabs.nyc/v2/search?text=${encodeURIComponent(
     query
-  )}&size=6`;
+  )}&size=10`;
   const data = await fetchJson<{ features?: GeoFeature[] }>(url);
 
-  const feat = (data.features || []).find(
-    (f) => f.geometry?.coordinates && f.properties?.label && matchesQuery(f, query)
-  );
+  const feat = pickAddress(query, data.features);
   if (!feat?.geometry?.coordinates || !feat.properties?.label) {
     return null;
   }
@@ -167,6 +112,15 @@ function translatePermit(workType = "", description = ""): string {
   if (w.includes("mechanical") || w.includes("boiler")) return "Mechanical / HVAC work permit";
   if (w.includes("electric")) return "Electrical work permit";
   return `${workType || "Building"} permit: active DOB work filing`;
+}
+
+function point(lat?: string, lng?: string): [number, number] | undefined {
+  const a = Number(lat), b = Number(lng);
+  return a && b ? [a, b] : undefined;
+}
+function licensePoint(row: Record<string, unknown>): [number, number] | undefined {
+  const c = (row.georeference as { coordinates?: [number, number] } | undefined)?.coordinates;
+  return c ? [c[1], c[0]] : undefined;
 }
 
 // Bounding box ~250ft (~0.0007 deg lat, ~0.0009 deg lng in NYC)
@@ -219,13 +173,13 @@ export async function fetchNycBlockSignals(location: GeoLocation): Promise<{
     hpdWhere
   )}&$order=${encodeURIComponent("inspectiondate DESC")}&$limit=50`;
 
-  // 5. NY State Liquor Authority Active Licenses (9s3h-dpkz) by zip, filtered to the street below
+  // 5. NY State Liquor Authority Active Licenses (9s3h-dpkz) by zip, filtered to 250 ft below
   const slaWhere = location.postalcode
     ? `zipcode='${location.postalcode}'`
     : `premisescounty='Kings'`;
   const slaUrl = `https://data.ny.gov/resource/9s3h-dpkz.json?$where=${encodeURIComponent(
     slaWhere
-  )}&$limit=500`;
+  )}&$limit=2000`;
 
   const [dobRes, scaffoldRes, s311Res, hpdRes, slaRes] = await Promise.allSettled([
     fetchJson<Array<Record<string, string>>>(dobUrl),
@@ -263,6 +217,7 @@ export async function fetchNycBlockSignals(location: GeoLocation): Promise<{
         expirationDate: row.expired_date?.slice(0, 10),
         address: [row.house_no, row.street_name].filter(Boolean).join(" ") || location.label,
         distanceLabel: sameBuilding ? "This building" : "Within 250 ft",
+        at: point(row.latitude, row.longitude),
       });
     }
   } else {
@@ -289,6 +244,7 @@ export async function fetchNycBlockSignals(location: GeoLocation): Promise<{
         status: row.permit_status || "Active",
         address: [row.house__, row.street_name].filter(Boolean).join(" ") || location.label,
         distanceLabel: "This building",
+        at: [location.lat, location.lng],
       });
     });
   } else {
@@ -311,6 +267,7 @@ export async function fetchNycBlockSignals(location: GeoLocation): Promise<{
         createdDate: row.created_date?.slice(0, 10) || "",
         status: row.status || "Open",
         address: row.incident_address || location.label,
+        at: point(row.latitude, row.longitude),
       });
     }
   } else {
@@ -345,13 +302,11 @@ export async function fetchNycBlockSignals(location: GeoLocation): Promise<{
 
   const liquorLicenses: LiquorLicenseRecord[] = [];
   if (slaRes.status === "fulfilled") {
-    // e.g. "725 BERGEN STREET, ..." -> match licensed premises on BERGEN
-    const streetWord = location.label.split(",")[0]?.trim().split(/\s+/)[1]?.toUpperCase();
-    const nearby = streetWord
-      ? slaRes.value.filter((r) =>
-          (r.actualaddressofpremises || "").toUpperCase().includes(streetWord)
-        )
-      : [];
+    // The feed is filtered by zip code, so keep only the places inside the same 250 ft box as everything else.
+    const nearby = slaRes.value.filter((r) => {
+      const p = licensePoint(r);
+      return p && p[0] >= +minLat && p[0] <= +maxLat && p[1] >= +minLng && p[1] <= +maxLng;
+    });
     const picked = nearby.slice(0, 10);
     feedStatuses.push({ name: "NY Liquor Licenses", ok: true, count: picked.length });
     for (const row of picked) {
@@ -360,6 +315,7 @@ export async function fetchNycBlockSignals(location: GeoLocation): Promise<{
         businessName: row.legalname || "Licensed Venue",
         licenseType: row.description || "Liquor License",
         address: row.actualaddressofpremises || row.city || location.postalcode,
+        at: licensePoint(row),
         expirationDate: row.expirationdate?.slice(0, 10),
       });
     }
