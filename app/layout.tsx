@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans, Outfit } from "next/font/google";
 import "./globals.css";
 import "./nycnow.css";
 import NycNowBar from "@/components/NycNowBar";
+import { SITE } from "@/lib/seo";
 
 const body = Plus_Jakarta_Sans({ variable: "--font-body", subsets: ["latin"] });
 const outfit = Outfit({
@@ -11,10 +12,9 @@ const outfit = Outfit({
   weight: ["600"],
 });
 
-const SITE_URL = "https://www.checkmyblock.me";
-const TITLE = "CheckMyBlock — Check any NYC block before you sign a lease";
-const DESCRIPTION =
-  "Search any NYC address to see nearby construction permits, sidewalk sheds, 311 noise complaints, landlord violations and liquor licenses — straight from official city data.";
+const SITE_URL = SITE.url;
+const TITLE = SITE.title;
+const DESCRIPTION = SITE.description;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
