@@ -10,6 +10,10 @@ export const SITE = {
 
 export const FAQ: Array<{ q: string; a: string }> = [
   {
+    "q": "What is CheckMyBlock?",
+    "a": "CheckMyBlock (checkmyblock.me) is a free report on any New York City address. It shows construction permits, 311 complaints, housing violations and liquor licenses close by."
+  },
+  {
     "q": "What should I check before I sign a lease in NYC?",
     "a": "Look for construction next door, noise complaints, open housing violations in the building and bars close by. CheckMyBlock pulls all of these for one address, so you can ask the broker about them before you sign."
   },

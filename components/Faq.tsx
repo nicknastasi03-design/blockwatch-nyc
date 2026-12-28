@@ -5,6 +5,13 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
+      "@type": "WebSite",
+      "@id": `${SITE.url}#site`,
+      name: SITE.name,
+      alternateName: ["Check My Block", "checkmyblock.me"],
+      url: `${SITE.url}/`,
+    },
+    {
       "@type": "WebApplication",
       "@id": `${SITE.url}#app`,
       name: SITE.name,
