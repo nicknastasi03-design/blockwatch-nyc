@@ -10,12 +10,20 @@ export const SITE = {
 
 export const FAQ: Array<{ q: string; a: string }> = [
   {
+    "q": "What is CheckMyBlock?",
+    "a": "CheckMyBlock (checkmyblock.me) is a free report on any New York City address. It shows construction permits, 311 complaints, housing violations and liquor licenses close by."
+  },
+  {
     "q": "What should I check before I sign a lease in NYC?",
     "a": "Look for construction next door, noise complaints, open housing violations in the building and bars close by. CheckMyBlock pulls all of these for one address, so you can ask the broker about them before you sign."
   },
   {
-    "q": "How do I check a building for violations in NYC?",
+    "q": "How do I look up HPD violations by address?",
     "a": "Type the address. The report lists housing violations from HPD, the city's housing agency, along with building permits and 311 complaints close to it."
+  },
+  {
+    "q": "Can I see 311 complaints by address in NYC?",
+    "a": "Yes. Type the address and open the 311 tab to see complaints from the last 180 days within about 250 feet of the building, such as noise."
   },
   {
     "q": "How do I know if there will be construction next to an apartment?",
