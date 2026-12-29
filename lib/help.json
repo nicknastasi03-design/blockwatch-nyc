@@ -1,0 +1,144 @@
+{
+ "checked": "December 28, 2026",
+ "note": "General information, not legal advice. NYC Now isn't affiliated with these offices and groups, and each one decides who it can help. Rules, fees and hours change, so confirm before you go.",
+ "situations": [
+  {
+   "id": "noise",
+   "label": "Noise",
+   "steps": [
+    "noise",
+    "bar-noise"
+   ],
+   "more": [
+    "construction"
+   ]
+  },
+  {
+   "id": "construction",
+   "label": "Construction",
+   "steps": [
+    "construction",
+    "scaffold"
+   ],
+   "more": [
+    "noise"
+   ]
+  },
+  {
+   "id": "building",
+   "label": "Problems in my building",
+   "steps": [
+    "repairs-311",
+    "repair-letter",
+    "hp-action"
+   ],
+   "more": [
+    "harassment",
+    "hca",
+    "met-council"
+   ]
+  }
+ ],
+ "resources": {
+  "noise": {
+   "name": "Report noise",
+   "by": "NYC 311",
+   "who": "Neighbors kept up by construction, bars, music or traffic",
+   "what": "Choose the type of noise so it goes to the right agency.",
+   "cost": "Free",
+   "phone": "311",
+   "url": "https://portal.311.nyc.gov/article/?kanumber=KA-02125",
+   "link": "Noise complaints"
+  },
+  "bar-noise": {
+   "name": "Report a loud bar or restaurant",
+   "by": "NYPD through 311",
+   "who": "Neighbors of a bar, club or restaurant",
+   "what": "Report it while it's happening. Police respond within 8 hours when they aren't on emergencies.",
+   "cost": "Free",
+   "phone": "311",
+   "url": "https://portal.311.nyc.gov/article/?kanumber=KA-01085",
+   "link": "Report bar noise"
+  },
+  "construction": {
+   "name": "Report unsafe or illegal work",
+   "by": "NYC Department of Buildings",
+   "who": "Anyone near work that looks dangerous, has no permit or runs after hours",
+   "what": "Report it to 311 with the address and what you saw. Call 911 if someone is in danger.",
+   "cost": "Free",
+   "phone": "311",
+   "url": "https://portal.311.nyc.gov/article/?kanumber=KA-01797",
+   "link": "Report construction"
+  },
+  "scaffold": {
+   "name": "Report a scaffold or sidewalk shed",
+   "by": "NYC Department of Buildings",
+   "who": "Anyone near a shed or scaffold that looks unsafe",
+   "what": "Report the address and the problem to 311.",
+   "cost": "Free",
+   "phone": "311",
+   "url": "https://portal.311.nyc.gov/article/?kanumber=KA-02291",
+   "link": "Report a scaffold"
+  },
+  "repairs-311": {
+   "name": "Report it to the city",
+   "by": "NYC Housing Preservation and Development",
+   "who": "Tenants whose landlord hasn't fixed a problem",
+   "what": "File a 311 complaint. The city can inspect and issue a violation. Tell the landlord first, in writing if you can.",
+   "cost": "Free",
+   "phone": "311",
+   "url": "https://portal.311.nyc.gov/article/?kanumber=KA-01074",
+   "link": "Report a repair"
+  },
+  "repair-letter": {
+   "name": "Send a repair letter",
+   "by": "JustFix, nonprofit",
+   "who": "Tenants who want the request on record",
+   "what": "Fill in what's broken and JustFix sends your landlord a certified letter.",
+   "cost": "Free, including postage",
+   "url": "https://app.justfix.org/en/loc/splash",
+   "link": "Write the letter"
+  },
+  "hp-action": {
+   "name": "Take the landlord to court for repairs",
+   "by": "New York State Courts",
+   "who": "Tenants still waiting on repairs, heat or hot water",
+   "what": "Start an HP case at Housing Court in your borough. You don't need a lawyer, and a judge can order the work done.",
+   "cost": "There is a filing fee. Ask for a waiver if you can't afford it.",
+   "url": "https://www.nycourts.gov/new-york-city-housing-court/starting-hp-proceeding-obtain-repairs",
+   "link": "Start an HP case"
+  },
+  "harassment": {
+   "name": "Report landlord harassment",
+   "by": "NYC Housing Preservation and Development",
+   "who": "Tenants being threatened, pushed to take a buyout or left without services",
+   "what": "Learn what counts as harassment and how to report it. Free legal help may be available.",
+   "cost": "Free",
+   "phone": "311",
+   "url": "https://www.nyc.gov/site/hpd/services-and-information/tenant-harassment.page",
+   "link": "Harassment help"
+  },
+  "hca": {
+   "name": "Housing Court Answers",
+   "by": "Nonprofit",
+   "who": "Tenants with a court case, back rent or repairs that aren't getting done",
+   "what": "Ask how a case works and what to file. They can also screen you for charities that help with back rent.",
+   "cost": "Free",
+   "phone": "212-962-4795",
+   "hours": "Mon to Fri, 9 AM to 5 PM",
+   "url": "https://housingcourtanswers.org/contact-us/",
+   "link": "Contact the hotline"
+  },
+  "met-council": {
+   "name": "Tenants' rights hotline",
+   "by": "Met Council on Housing, nonprofit",
+   "who": "Any NYC tenant",
+   "what": "Trained volunteers explain your rights on rent, leases, repairs and deposits. They aren't lawyers.",
+   "cost": "Free",
+   "phone": "212-979-0611",
+   "hours": "Mon and Wed 1:30 to 8 PM, Fri 1:30 to 5 PM",
+   "url": "https://www.metcouncilonhousing.org/",
+   "link": "Met Council on Housing"
+  }
+ }
+}

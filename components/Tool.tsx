@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import type { AddressReport } from "@/lib/types";
 import BlockRadar from "@/components/BlockRadar";
+import GetHelp from "@/components/GetHelp";
 import MotionShell from "@/components/MotionShell";
 import ToolModel, { ToolLcd } from "@/components/ToolModel";
 
@@ -590,6 +591,17 @@ export default function Tool({ children }: { children?: ReactNode }) {
             </div>
           </section>
         )}
+
+        <GetHelp
+          situation={report ? (report.permits.length ? "construction" : report.hpdViolations.length ? "building" : "noise") : undefined}
+          why={
+            report?.permits.length
+              ? "There are building permits near this address. If the work looks unsafe or runs late, start here."
+              : report?.hpdViolations.length
+                ? "This address has housing violations on record. If you live there, start here."
+                : undefined
+          }
+        />
 
         {/* Sister Tools Matrix (teenage.engineering hairline grid + linear spotlight) */}
         <section className="mt-14 border-t pt-8" style={{ borderColor: "var(--c-border)" }}>
