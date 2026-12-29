@@ -5,6 +5,7 @@ import {
   GeoLocation,
   HpdViolationRecord,
   LiquorLicenseRecord,
+  NO_BIN,
   PermitRecord,
 } from "./types";
 
@@ -48,21 +49,22 @@ export function buildAddressReport(params: {
   else if (score >= 25) riskLevel = "Moderate";
 
   const highlights: string[] = [];
+  const atLeast = (feed: string) => (feedStatuses.find((f) => f.name === feed)?.capped ? "At least " : "");
   if (permits.length > 0) {
     highlights.push(
-      `${permits.length} active construction permit${permits.length > 1 ? "s" : ""} within 250 ft${heavyPermits ? ` (${heavyPermits} heavy: demolition, new building or sidewalk shed)` : ""}.`
+      `${atLeast("DOB Approved Permits")}${permits.length} active construction permit${permits.length > 1 ? "s" : ""} within 250 ft${heavyPermits ? ` (${heavyPermits} heavy: demolition, new building or sidewalk shed)` : ""}.`
     );
   }
   if (noiseCount > 0) {
-    highlights.push(`${noiseCount} noise complaint${noiseCount > 1 ? "s" : ""} to 311 nearby in the last 180 days.`);
+    highlights.push(`${atLeast("311 Complaints (180d)")}${noiseCount} noise complaint${noiseCount > 1 ? "s" : ""} to 311 nearby in the last 180 days.`);
   }
   if (openHpd > 0) {
     highlights.push(
-      `${openHpd} open HPD housing violation${openHpd > 1 ? "s" : ""} on record (${classCHpd} immediately hazardous Class C).`
+      `${atLeast("HPD Building Violations")}${openHpd} open HPD housing violation${openHpd > 1 ? "s" : ""} on record (${classCHpd} immediately hazardous Class C).`
     );
   }
   if (liquorLicenses.length > 0) {
-    highlights.push(`${liquorLicenses.length} active liquor-licensed venue${liquorLicenses.length > 1 ? "s" : ""} on this street.`);
+    highlights.push(`${atLeast("NY Liquor Licenses")}${liquorLicenses.length} active liquor-licensed venue${liquorLicenses.length > 1 ? "s" : ""} within 250 ft.`);
   }
   if (highlights.length === 0) {
     highlights.push(
@@ -79,6 +81,8 @@ export function buildAddressReport(params: {
       ? "Notable construction, noise, or building maintenance activity nearby."
       : riskLevel === "Moderate"
       ? "Typical NYC block activity, with a few items worth checking."
+      : partial && unavailable.every((f) => f.error === NO_BIN)
+      ? "Low activity in the records we checked. HPD violations were not checked for this address."
       : partial
       ? "Low activity in the sources we could reach. Some feeds are temporarily unavailable."
       : "Relatively quiet block across checked NYC public records.";

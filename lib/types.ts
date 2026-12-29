@@ -54,8 +54,12 @@ export interface FeedStatus {
   name: string;
   ok: boolean;
   count: number;
+  capped?: boolean; // the list is cut off, so the real number is higher
   error?: string;
 }
+
+// HPD is searched by building ID only. Without one the feed is reported as not checked.
+export const NO_BIN = "No building ID";
 
 export interface AddressReport {
   location: GeoLocation;

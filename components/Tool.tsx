@@ -18,7 +18,7 @@ import {
   Volume2,
   Wine,
 } from "lucide-react";
-import type { AddressReport } from "@/lib/types";
+import { NO_BIN, type AddressReport } from "@/lib/types";
 import BlockRadar from "@/components/BlockRadar";
 import GetHelp from "@/components/GetHelp";
 import MotionShell from "@/components/MotionShell";
@@ -211,17 +211,20 @@ export default function Tool({ children }: { children?: ReactNode }) {
   const openHpd =
     report?.hpdViolations.filter((v) => v.status.toLowerCase() === "open").length ?? 0;
 
+  const plus = (feed: string, n: number) =>
+    report?.feedStatuses.find((s) => s.name === feed)?.capped ? `${n}+` : n;
+
   const tabs: {
     key: TabKey;
     label: string;
-    count: number;
+    count: number | string;
     icon: typeof Construction;
   }[] = report
     ? [
-        { key: "permits", label: "Permits & Sheds", count: report.permits.length, icon: Construction },
-        { key: "311", label: "311 Complaints", count: report.complaints311.length, icon: Volume2 },
-        { key: "hpd", label: "Open Violations", count: openHpd, icon: FileWarning },
-        { key: "liquor", label: "Liquor Licenses", count: report.liquorLicenses.length, icon: Wine },
+        { key: "permits", label: "Permits & Sheds", count: plus("DOB Approved Permits", report.permits.length), icon: Construction },
+        { key: "311", label: "311 Complaints", count: plus("311 Complaints (180d)", report.complaints311.length), icon: Volume2 },
+        { key: "hpd", label: "Open Violations", count: plus("HPD Building Violations", openHpd), icon: FileWarning },
+        { key: "liquor", label: "Liquor Licenses", count: plus("NY Liquor Licenses", report.liquorLicenses.length), icon: Wine },
       ]
     : [];
 
@@ -251,14 +254,14 @@ export default function Tool({ children }: { children?: ReactNode }) {
               </span>
             </h1>
             <p className="max-w-xl text-base leading-relaxed" style={{ color: "var(--c-muted)" }}>
-              Pulls live records within 250 ft of any street address: DOB construction permits,
-              sidewalk sheds, 311 noise complaints, HPD violations, and liquor licenses.
+              Type an NYC address to check DOB permits, sidewalk sheds, 311 complaints and liquor
+              licenses within about 250 ft, plus open HPD violations in the building, before you sign.
             </p>
           </div>
 
           <ToolModel slug="blockwatch" />
           <div className="nn-deck">
-            <ToolLcd label={report?.location.label.split(",")[0]} value={report ? `${report.riskScore}/100` : undefined} note={report ? `${report.riskLevel} disruption within 250 ft` : loading ? "Reading six city records" : "Enter an address to inspect the block"} busy={loading} />
+            <ToolLcd label={report?.location.label.split(",")[0]} value={report ? `${report.riskScore}/100` : undefined} note={report ? `${report.riskLevel} disruption within 250 ft` : loading ? "Reading city and state records" : "Enter an address to inspect the block"} busy={loading} />
             <div className="nn-ctl">
             <form
               onSubmit={(e) => {
@@ -429,7 +432,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
                       ) : (
                         <AlertTriangle className="h-3 w-3 text-[#c98a1b]" />
                       )}
-                      {f.name}: {f.ok ? f.count : "Offline"}
+                      {f.name}: {f.ok ? plus(f.name, f.count) : f.error === NO_BIN ? "Not checked" : "Offline"}
                     </span>
                   ))}
                 </div>
@@ -549,7 +552,13 @@ export default function Tool({ children }: { children?: ReactNode }) {
 
                 {activeTab === "hpd" &&
                   (report.hpdViolations.length === 0 ? (
-                    <EmptyRow text="No HPD housing violations returned for this building." />
+                    <EmptyRow
+                      text={
+                        report.feedStatuses.some((f) => f.error === NO_BIN)
+                          ? "We could not match this address to a building ID, so HPD violations were not checked."
+                          : "No open HPD housing violations returned for this building."
+                      }
+                    />
                   ) : (
                     report.hpdViolations.map((v) => (
                       <div key={v.id} className="p-4 space-y-1">
@@ -615,7 +624,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
               {
                 name: "RentCheck",
                 href: "https://nycnow.app/rent",
-                desc: "Check PLUTO year built & unit count to see if an apartment should be rent-stabilized.",
+                desc: "Check the year built and unit count to see if an apartment may be rent-stabilized.",
               },
               {
                 name: "LandlordCheck",

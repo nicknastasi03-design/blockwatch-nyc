@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { FAQ, RELATED, SITE } from "@/lib/seo";
+import { CHECKS, FAQ, RELATED, SITE } from "@/lib/seo";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -40,6 +40,78 @@ const jsonLd = {
 export default function Faq(): ReactNode {
   return (
     <>
+      <section aria-labelledby="checks-heading" className="mt-14">
+        <h2 id="checks-heading" className="dk-display text-2xl font-semibold sm:text-3xl">
+          What this report checks
+        </h2>
+        <div className="nn-sheet mt-4 divide-y divide-[var(--c-border)] text-sm leading-relaxed">
+          {CHECKS.map((c) => (
+            <div key={c.record} className="grid gap-2 px-4 py-4 sm:grid-cols-[12rem_1fr] sm:px-5">
+              <div>
+                <h3 className="text-base font-semibold">{c.record}</h3>
+                <a href={c.url} className="text-[var(--c-accent)] underline underline-offset-4">
+                  {c.source}
+                </a>
+              </div>
+              <dl className="space-y-1 text-[var(--c-muted)]">
+                <div>
+                  <dt className="inline font-semibold">Shows: </dt>
+                  <dd className="inline">{c.shows}</dd>
+                </div>
+                <div>
+                  <dt className="inline font-semibold">Leaves out: </dt>
+                  <dd className="inline">{c.leaves}</dd>
+                </div>
+                <div>
+                  <dt className="inline font-semibold">Ask the broker: </dt>
+                  <dd className="inline">{c.ask}</dd>
+                </div>
+              </dl>
+            </div>
+          ))}
+        </div>
+        <div className="mt-3 space-y-2 text-sm leading-relaxed text-[var(--c-muted)]">
+          <p>
+            &quot;About 250 ft&quot; means a square around the address, reaching a little under 300 ft each way. On Dec
+            29, 2026, each dataset above showed a Dec 28 update.
+          </p>
+          <p>
+            Example: on Dec 29, 2026 the report for 620 Washington Ave, Brooklyn showed at least 17 unexpired DOB permits, 7
+            or more of them for scaffolding or sidewalk sheds, 4 liquor licenses nearby and no open HPD violations in the building.
+            Those numbers change as records do.
+          </p>
+          <p>
+            An owner has 90 days to fix a Class A violation, 30 for Class B and 24 hours for most Class C. Heat and hot
+            water get no time. See{" "}
+            <a
+              href="https://www.nyc.gov/site/hpd/services-and-information/clear-violations.page"
+              className="text-[var(--c-accent)] underline underline-offset-4"
+            >
+              HPD correction times
+            </a>
+            . For DOB violations and the Certificate of Occupancy, use{" "}
+            <a
+              href="https://www.nyc.gov/site/buildings/tenant/get-building-history.page"
+              className="text-[var(--c-accent)] underline underline-offset-4"
+            >
+              the Buildings Department&apos;s building history guide
+            </a>
+            . Before you sign, also look up{" "}
+            <a href="https://nycnow.app/landlord" className="text-[var(--c-accent)] underline underline-offset-4">
+              the building&apos;s housing court cases
+            </a>
+            , whether{" "}
+            <a href="https://nycnow.app/rent" className="text-[var(--c-accent)] underline underline-offset-4">
+              the apartment may be rent-stabilized
+            </a>{" "}
+            and{" "}
+            <a href="https://nycnow.app/heat" className="text-[var(--c-accent)] underline underline-offset-4">
+              what the heat law requires
+            </a>
+            .
+          </p>
+        </div>
+      </section>
       <section aria-labelledby="faq-heading" className="mt-14">
         <h2 id="faq-heading" className="dk-display text-2xl font-semibold sm:text-3xl">
           Questions

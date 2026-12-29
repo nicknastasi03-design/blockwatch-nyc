@@ -5,6 +5,7 @@ import {
   GeoLocation,
   HpdViolationRecord,
   LiquorLicenseRecord,
+  NO_BIN,
   PermitRecord,
 } from "./types";
 
@@ -151,11 +152,12 @@ export async function fetchNycBlockSignals(location: GeoLocation): Promise<{
     dobWhere
   )}&$order=${encodeURIComponent("issued_date DESC")}&$limit=60`;
 
-  // 2. NYC Scaffold Permits (29du-2wzn)
+  // 2. Older DOB permit list (ipu4-2q9a): unexpired sidewalk shed permits for this building only
+  const todayIso = new Date().toISOString().slice(0, 10);
   const scaffoldUrl = location.bin
-    ? `https://data.cityofnewyork.us/resource/29du-2wzn.json?$where=${encodeURIComponent(
-        `bin__='${location.bin}'`
-      )}&$limit=10`
+    ? `https://data.cityofnewyork.us/resource/ipu4-2q9a.json?$where=${encodeURIComponent(
+        `bin__='${location.bin}' AND permit_subtype='SH' AND expiration_date::floating_timestamp >= '${todayIso}'`
+      )}&$limit=50`
     : null;
 
   // 3. 311 Service Requests 2020-Present (erm2-nwe9) - last 180 days within ~250ft
@@ -165,13 +167,12 @@ export async function fetchNycBlockSignals(location: GeoLocation): Promise<{
     s311Where
   )}&$order=${encodeURIComponent("created_date DESC")}&$limit=100`;
 
-  // 4. HPD Violations (wvxf-dwi5) - exact building by BIN or street/zip
-  const hpdWhere = binClause
-    ? `bin='${location.bin}' AND violationstatus='Open'`
-    : `zip='${location.postalcode}' AND violationstatus='Open'`;
-  const hpdUrl = `https://data.cityofnewyork.us/resource/wvxf-dwi5.json?$where=${encodeURIComponent(
-    hpdWhere
-  )}&$order=${encodeURIComponent("inspectiondate DESC")}&$limit=50`;
+  // 4. HPD Violations (wvxf-dwi5) - exact building by BIN only, never a wider area
+  const hpdUrl = binClause
+    ? `https://data.cityofnewyork.us/resource/wvxf-dwi5.json?$where=${encodeURIComponent(
+        `bin='${location.bin}' AND violationstatus='Open'`
+      )}&$order=${encodeURIComponent("inspectiondate DESC")}&$limit=50`
+    : null;
 
   // 5. NY State Liquor Authority Active Licenses (9s3h-dpkz) by zip, filtered to 250 ft below
   const slaWhere = location.postalcode
@@ -185,7 +186,7 @@ export async function fetchNycBlockSignals(location: GeoLocation): Promise<{
     fetchJson<Array<Record<string, string>>>(dobUrl),
     scaffoldUrl ? fetchJson<Array<Record<string, string>>>(scaffoldUrl) : Promise.resolve([]),
     fetchJson<Array<Record<string, string>>>(s311Url),
-    fetchJson<Array<Record<string, string>>>(hpdUrl),
+    hpdUrl ? fetchJson<Array<Record<string, string>>>(hpdUrl) : Promise.reject(new Error(NO_BIN)),
     fetchJson<Array<Record<string, string>>>(slaUrl),
   ]);
 
@@ -203,7 +204,7 @@ export async function fetchNycBlockSignals(location: GeoLocation): Promise<{
       seen.add(key);
       return true;
     });
-    feedStatuses.push({ name: "DOB Approved Permits", ok: true, count: rows.length });
+    feedStatuses.push({ name: "DOB Approved Permits", ok: true, count: rows.length, capped: rows.length > 20 || dobRes.value.length >= 60 });
     for (const row of rows.slice(0, 20)) {
       const sameBuilding = location.bin && row.bin === location.bin;
       permits.push({
@@ -230,18 +231,24 @@ export async function fetchNycBlockSignals(location: GeoLocation): Promise<{
   }
 
   if (scaffoldRes.status === "fulfilled") {
-    // Every row in this dataset is a sidewalk shed (permit_subtype "SH").
-    const live = scaffoldRes.value.filter(
-      (r) => !/expired|cancel|revok|withdrawn|closed/i.test(r.permit_status || "")
-    );
-    feedStatuses.push({ name: "Scaffolding / Sheds", ok: true, count: live.length });
-    live.forEach((row, i) => {
+    // The list repeats a job once per renewal. Keep the latest expiry (MM/DD/YYYY) for each job.
+    const jobs = new Map<string, { row: Record<string, string>; expires: string }>();
+    scaffoldRes.value.forEach((row, i) => {
+      const key = row.job__ || `row-${i}`;
+      const [m, d, y] = (row.expiration_date || "").split("/");
+      const expires = y ? `${y}-${m}-${d}` : "";
+      const seenJob = jobs.get(key);
+      if (!seenJob || expires > seenJob.expires) jobs.set(key, { row, expires });
+    });
+    feedStatuses.push({ name: "Scaffolding / Sheds", ok: true, count: jobs.size });
+    jobs.forEach(({ row, expires }, job) => {
       permits.push({
-        id: `shed-${row.job_doc___ || "x"}-${i}`,
+        id: `shed-${job}`,
         type: "scaffold",
         jobType: "Sidewalk Shed",
         plainEnglish: translatePermit("Sidewalk shed"),
-        status: row.permit_status || "Active",
+        status: row.permit_status || "Issued",
+        expirationDate: expires || undefined,
         address: [row.house__, row.street_name].filter(Boolean).join(" ") || location.label,
         distanceLabel: "This building",
         at: [location.lat, location.lng],
@@ -258,7 +265,7 @@ export async function fetchNycBlockSignals(location: GeoLocation): Promise<{
 
   const complaints311: Complaint311Record[] = [];
   if (s311Res.status === "fulfilled") {
-    feedStatuses.push({ name: "311 Complaints (180d)", ok: true, count: s311Res.value.length });
+    feedStatuses.push({ name: "311 Complaints (180d)", ok: true, count: s311Res.value.length, capped: s311Res.value.length >= 100 });
     for (const row of s311Res.value) {
       complaints311.push({
         id: row.unique_key || Math.random().toString(36).slice(2),
@@ -281,7 +288,7 @@ export async function fetchNycBlockSignals(location: GeoLocation): Promise<{
 
   const hpdViolations: HpdViolationRecord[] = [];
   if (hpdRes.status === "fulfilled") {
-    feedStatuses.push({ name: "HPD Building Violations", ok: true, count: hpdRes.value.length });
+    feedStatuses.push({ name: "HPD Building Violations", ok: true, count: hpdRes.value.length, capped: hpdRes.value.length >= 50 });
     for (const row of hpdRes.value) {
       hpdViolations.push({
         id: row.violationid || Math.random().toString(36).slice(2),
@@ -308,7 +315,7 @@ export async function fetchNycBlockSignals(location: GeoLocation): Promise<{
       return p && p[0] >= +minLat && p[0] <= +maxLat && p[1] >= +minLng && p[1] <= +maxLng;
     });
     const picked = nearby.slice(0, 10);
-    feedStatuses.push({ name: "NY Liquor Licenses", ok: true, count: picked.length });
+    feedStatuses.push({ name: "NY Liquor Licenses", ok: true, count: picked.length, capped: nearby.length > 10 });
     for (const row of picked) {
       liquorLicenses.push({
         id: row.licensepermitid || Math.random().toString(36).slice(2),
