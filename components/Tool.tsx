@@ -1,6 +1,7 @@
 "use client";
 
 import { BASE } from "@/lib/base";
+import { steadyFetch } from "@/lib/load";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   AlertTriangle,
@@ -144,7 +145,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
     setWaitlist("idle");
 
     try {
-      const res = await fetch(`${BASE}/api/report?address=${encodeURIComponent(clean)}`, {
+      const res = await steadyFetch(`${BASE}/api/report?address=${encodeURIComponent(clean)}`, {
         signal: controller.signal,
       });
       const data = await res.json();
