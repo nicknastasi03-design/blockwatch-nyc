@@ -303,7 +303,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
               </div>
 
               {showSuggestions && suggestions.length > 0 && (
-                <ul className="dk-card absolute left-0 right-0 top-full z-30 mt-1.5 overflow-hidden py-1 shadow-xl">
+                <ul style={{ position: "absolute", color: "var(--c-ink)" }} className="dk-card left-0 right-0 top-full z-30 mt-1.5 overflow-hidden py-1 shadow-xl">
                   {suggestions.map((s) => (
                     <li key={s.label}>
                       <button

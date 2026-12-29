@@ -195,7 +195,7 @@ export async function fetchNycBlockSignals(location: GeoLocation): Promise<{
 
   if (dobRes.status === "fulfilled") {
     const today = new Date().toISOString().slice(0, 10);
-    const active = dobRes.value.filter((r) => !r.expired_date || r.expired_date.slice(0, 10) >= today);
+    const active = dobRes.value.filter((r) => !/signed.?off/i.test(r.permit_status || "") && (!r.expired_date || r.expired_date.slice(0, 10) >= today));
     const seen = new Set<string>();
     const rows = active.filter((r) => {
       const key = r.job_filing_number || r.tracking_number || "";
