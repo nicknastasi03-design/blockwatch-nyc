@@ -1,6 +1,6 @@
 /* Get help, for the apps (GetHelp.tsx) and the static pages (help.js). Source of truth: nycnow/shared/help/help.css.
    The apps name their colors --c-*, the static pages don't, so both are read here. */
-.gh { --gh-ink: var(--c-ink, var(--ink)); --gh-text: var(--c-ink, var(--text)); --gh-muted: var(--c-muted, var(--muted)); --gh-line: var(--c-border, var(--line)); --gh-mint: var(--c-mint, var(--mint)); --gh-display: var(--font-outfit, "Outfit"), "Outfit Fallback", system-ui, sans-serif;
+.gh { --gh-ink: var(--c-ink, var(--ink)); --gh-text: var(--c-ink, var(--text)); --gh-muted: var(--c-muted, var(--muted)); --gh-line: var(--c-border, var(--line)); --gh-mint: var(--c-mint, var(--mint)); --gh-display: var(--font-body, "Libre Franklin"), "Franklin Fallback", system-ui, sans-serif;
   margin-top: 3rem; padding-top: 1.25rem; border-top: 6px solid var(--gh-mint); color: var(--gh-ink); scroll-margin-top: 4.5rem; }
 .gh h2 { font: 600 clamp(1.5rem, 2.6vw, 2.125rem)/1.1 var(--gh-display); letter-spacing: -0.03em; margin: 0; }
 .gh-head { margin-bottom: 1rem; }

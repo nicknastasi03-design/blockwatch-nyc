@@ -1,16 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans, Outfit } from "next/font/google";
+import { Libre_Franklin } from "next/font/google";
 import "./globals.css";
 import "./nycnow.css";
 import NycNowBar from "@/components/NycNowBar";
 import { SITE } from "@/lib/seo";
 
-const body = Plus_Jakarta_Sans({ variable: "--font-body", subsets: ["latin"] });
-const outfit = Outfit({
-  variable: "--font-outfit",
-  subsets: ["latin"],
-  weight: ["600"],
-});
+const body = Libre_Franklin({ variable: "--font-body", subsets: ["latin"] });
 
 const SITE_URL = SITE.url;
 const TITLE = SITE.title;
@@ -41,7 +36,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" suppressHydrationWarning className="scroll-smooth">
       <body
-        className={`${body.variable} ${outfit.variable} min-h-screen antialiased`}
+        className={`${body.variable} min-h-screen antialiased`}
       >
         <NycNowBar current="blockwatch" />
         {children}
