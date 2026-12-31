@@ -95,7 +95,8 @@ export async function geocodeNycAddress(query: string): Promise<GeoLocation | nu
     postalcode: props.postalcode || "",
     lat,
     lng,
-    bin: props.addendum?.pad?.bin,
+    // 1000000, 2000000 and so on stand for an unknown building: other places' records are filed under them.
+    bin: /^[1-5]0{6}$/.test(props.addendum?.pad?.bin ?? "") ? undefined : props.addendum?.pad?.bin,
     bbl: props.addendum?.pad?.bbl,
   };
 }
@@ -204,7 +205,7 @@ export async function fetchNycBlockSignals(location: GeoLocation): Promise<{
       seen.add(key);
       return true;
     });
-    feedStatuses.push({ name: "DOB Approved Permits", ok: true, count: rows.length, capped: rows.length > 20 || dobRes.value.length >= 60 });
+    feedStatuses.push({ name: "DOB approved permits", ok: true, count: rows.length, capped: rows.length > 20 || dobRes.value.length >= 60 });
     for (const row of rows.slice(0, 20)) {
       const sameBuilding = location.bin && row.bin === location.bin;
       permits.push({
@@ -223,7 +224,7 @@ export async function fetchNycBlockSignals(location: GeoLocation): Promise<{
     }
   } else {
     feedStatuses.push({
-      name: "DOB Approved Permits",
+      name: "DOB approved permits",
       ok: false,
       count: 0,
       error: dobRes.reason instanceof Error ? dobRes.reason.message : "Unavailable",
@@ -240,12 +241,12 @@ export async function fetchNycBlockSignals(location: GeoLocation): Promise<{
       const seenJob = jobs.get(key);
       if (!seenJob || expires > seenJob.expires) jobs.set(key, { row, expires });
     });
-    feedStatuses.push({ name: "Scaffolding / Sheds", ok: true, count: jobs.size });
+    feedStatuses.push({ name: "Scaffolding / sheds", ok: true, count: jobs.size });
     jobs.forEach(({ row, expires }, job) => {
       permits.push({
         id: `shed-${job}`,
         type: "scaffold",
-        jobType: "Sidewalk Shed",
+        jobType: "Sidewalk shed",
         plainEnglish: translatePermit("Sidewalk shed"),
         status: row.permit_status || "Issued",
         expirationDate: expires || undefined,
@@ -256,7 +257,7 @@ export async function fetchNycBlockSignals(location: GeoLocation): Promise<{
     });
   } else {
     feedStatuses.push({
-      name: "Scaffolding / Sheds",
+      name: "Scaffolding / sheds",
       ok: false,
       count: 0,
       error: scaffoldRes.reason instanceof Error ? scaffoldRes.reason.message : "Unavailable",
@@ -265,7 +266,7 @@ export async function fetchNycBlockSignals(location: GeoLocation): Promise<{
 
   const complaints311: Complaint311Record[] = [];
   if (s311Res.status === "fulfilled") {
-    feedStatuses.push({ name: "311 Complaints (180d)", ok: true, count: s311Res.value.length, capped: s311Res.value.length >= 100 });
+    feedStatuses.push({ name: "311 complaints (180d)", ok: true, count: s311Res.value.length, capped: s311Res.value.length >= 100 });
     for (const row of s311Res.value) {
       complaints311.push({
         id: row.unique_key || Math.random().toString(36).slice(2),
@@ -279,7 +280,7 @@ export async function fetchNycBlockSignals(location: GeoLocation): Promise<{
     }
   } else {
     feedStatuses.push({
-      name: "311 Complaints (180d)",
+      name: "311 complaints (180d)",
       ok: false,
       count: 0,
       error: s311Res.reason instanceof Error ? s311Res.reason.message : "Unavailable",
@@ -288,7 +289,7 @@ export async function fetchNycBlockSignals(location: GeoLocation): Promise<{
 
   const hpdViolations: HpdViolationRecord[] = [];
   if (hpdRes.status === "fulfilled") {
-    feedStatuses.push({ name: "HPD Building Violations", ok: true, count: hpdRes.value.length, capped: hpdRes.value.length >= 50 });
+    feedStatuses.push({ name: "HPD building violations", ok: true, count: hpdRes.value.length, capped: hpdRes.value.length >= 50 });
     for (const row of hpdRes.value) {
       hpdViolations.push({
         id: row.violationid || Math.random().toString(36).slice(2),
@@ -300,7 +301,7 @@ export async function fetchNycBlockSignals(location: GeoLocation): Promise<{
     }
   } else {
     feedStatuses.push({
-      name: "HPD Building Violations",
+      name: "HPD building violations",
       ok: false,
       count: 0,
       error: hpdRes.reason instanceof Error ? hpdRes.reason.message : "Unavailable",
@@ -315,12 +316,12 @@ export async function fetchNycBlockSignals(location: GeoLocation): Promise<{
       return p && p[0] >= +minLat && p[0] <= +maxLat && p[1] >= +minLng && p[1] <= +maxLng;
     });
     const picked = nearby.slice(0, 10);
-    feedStatuses.push({ name: "NY Liquor Licenses", ok: true, count: picked.length, capped: nearby.length > 10 });
+    feedStatuses.push({ name: "NY liquor licenses", ok: true, count: picked.length, capped: nearby.length > 10 });
     for (const row of picked) {
       liquorLicenses.push({
         id: row.licensepermitid || Math.random().toString(36).slice(2),
-        businessName: row.legalname || "Licensed Venue",
-        licenseType: row.description || "Liquor License",
+        businessName: row.legalname || "Licensed venue",
+        licenseType: row.description || "Liquor license",
         address: row.actualaddressofpremises || row.city || location.postalcode,
         at: licensePoint(row),
         expirationDate: row.expirationdate?.slice(0, 10),
@@ -328,7 +329,7 @@ export async function fetchNycBlockSignals(location: GeoLocation): Promise<{
     }
   } else {
     feedStatuses.push({
-      name: "NY Liquor Licenses",
+      name: "NY liquor licenses",
       ok: false,
       count: 0,
       error: slaRes.reason instanceof Error ? slaRes.reason.message : "Unavailable",

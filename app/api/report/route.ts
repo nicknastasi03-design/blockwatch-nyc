@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { fetchNycBlockSignals, geocodeNycAddress } from "@/lib/nyc-data";
+import { outsideNyc, OUTSIDE_NYC } from "@/lib/address";
 import { buildAddressReport } from "@/lib/risk-scorer";
 
 // NYC Open Data can be slow; the default serverless limit (10s) is too short.
@@ -12,6 +13,10 @@ export async function GET(request: NextRequest) {
       { error: "Enter an NYC street address, like 725 Bergen St, Brooklyn." },
       { status: 400 }
     );
+  }
+
+  if (outsideNyc(address)) {
+    return NextResponse.json({ error: OUTSIDE_NYC }, { status: 404 });
   }
 
   try {

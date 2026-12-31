@@ -46,10 +46,10 @@ const DIDNT_LOAD = "City records didn't load. Try again.";
 
 // The ring is always mint. The words beside it say how much disruption there is.
 const RISK_LABEL: Record<AddressReport["riskLevel"], string> = {
-  Low: "Low Disruption",
-  Moderate: "Moderate Disruption",
-  Elevated: "Elevated Disruption",
-  High: "High Disruption",
+  Low: "Low disruption",
+  Moderate: "Moderate disruption",
+  Elevated: "Elevated disruption",
+  High: "High disruption",
 };
 
 function ScoreRing({ score }: { score: number }) {
@@ -133,8 +133,14 @@ export default function Tool({ children }: { children?: ReactNode }) {
 
   const runLookup = useCallback(async (addressToLookup: string) => {
     const clean = addressToLookup.trim();
-    if (!clean) return;
     lookupAbortRef.current?.abort();
+    if (!clean) {
+      setReport(null);
+      setLoading(false);
+      setShowSuggestions(false);
+      setError("Type a building number and street, like 725 Bergen St, Brooklyn.");
+      return;
+    }
     const controller = new AbortController();
     lookupAbortRef.current = controller;
 
@@ -216,7 +222,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
   const failed = (...feeds: string[]) =>
     !!report?.feedStatuses.some((s) => !s.ok && s.error !== NO_BIN && (!feeds.length || feeds.includes(s.name)));
   const feedFailed = failed();
-  const permitsFailed = failed("DOB Approved Permits", "Scaffolding / Sheds");
+  const permitsFailed = failed("DOB approved permits", "Scaffolding / sheds");
 
   const plus = (feed: string, n: number) =>
     !n && failed(feed) ? "n/a" : report?.feedStatuses.find((s) => s.name === feed)?.capped ? `${n}+` : n;
@@ -228,10 +234,10 @@ export default function Tool({ children }: { children?: ReactNode }) {
     icon: typeof Construction;
   }[] = report
     ? [
-        { key: "permits", label: "Permits & Sheds", count: !report.permits.length && permitsFailed ? "n/a" : plus("DOB Approved Permits", report.permits.length), icon: Construction },
-        { key: "311", label: "311 Complaints", count: plus("311 Complaints (180d)", report.complaints311.length), icon: Volume2 },
-        { key: "hpd", label: "Open Violations", count: plus("HPD Building Violations", openHpd), icon: FileWarning },
-        { key: "liquor", label: "Liquor Licenses", count: plus("NY Liquor Licenses", report.liquorLicenses.length), icon: Wine },
+        { key: "permits", label: "Permits & sheds", count: !report.permits.length && permitsFailed ? "n/a" : plus("DOB approved permits", report.permits.length), icon: Construction },
+        { key: "311", label: "311 Complaints", count: plus("311 complaints (180d)", report.complaints311.length), icon: Volume2 },
+        { key: "hpd", label: "Open violations", count: plus("HPD building violations", openHpd), icon: FileWarning },
+        { key: "liquor", label: "Liquor licenses", count: plus("NY liquor licenses", report.liquorLicenses.length), icon: Wine },
       ]
     : [];
 
@@ -374,7 +380,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
               <div className="nn-sheet p-5 space-y-4">
                 <div className="flex items-center justify-between gap-2 border-b pb-3" style={{ borderColor: "var(--c-border)" }}>
                   <span className="text-[0.8125rem] " style={{ color: "var(--c-subtle)" }}>
-                    {report.location.bin ? `BIN ${report.location.bin}` : "NYC Block"}
+                    {report.location.bin ? `BIN ${report.location.bin}` : "NYC block"}
                   </span>
                   <button
                     type="button"
@@ -481,7 +487,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
                     className="dk-pill w-full py-2 text-[0.8125rem] font-semibold "
                     style={{ background: "var(--c-accent)", color: "var(--c-accent-ink)" }}
                   >
-                    {waitlist === "done" ? "Joined Waitlist" : waitlist === "sending" ? "Saving..." : "Notify Me"}
+                    {waitlist === "done" ? "Joined waitlist" : waitlist === "sending" ? "Saving..." : "Notify me"}
                   </button>
                 </form>
               </div>
@@ -545,7 +551,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
 
                 {activeTab === "311" &&
                   (report.complaints311.length === 0 ? (
-                    <EmptyRow text={failed("311 Complaints (180d)") ? DIDNT_LOAD : "No 311 complaints returned within 250 ft in the last 180 days."} />
+                    <EmptyRow text={failed("311 complaints (180d)") ? DIDNT_LOAD : "No 311 complaints returned within 250 ft in the last 180 days."} />
                   ) : (
                     report.complaints311.map((c) => (
                       <div key={c.id} className="p-4 space-y-1">
@@ -573,7 +579,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
                       text={
                         report.feedStatuses.some((f) => f.error === NO_BIN)
                           ? "We could not match this address to a building ID, so HPD violations were not checked."
-                          : failed("HPD Building Violations")
+                          : failed("HPD building violations")
                           ? DIDNT_LOAD
                           : "No open HPD housing violations returned for this building."
                       }
@@ -599,7 +605,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
 
                 {activeTab === "liquor" &&
                   (report.liquorLicenses.length === 0 ? (
-                    <EmptyRow text={failed("NY Liquor Licenses") ? DIDNT_LOAD : "No active NY State Liquor Authority licenses matched nearby."} />
+                    <EmptyRow text={failed("NY liquor licenses") ? DIDNT_LOAD : "No active NY State Liquor Authority licenses matched nearby."} />
                   ) : (
                     report.liquorLicenses.map((l) => (
                       <div key={l.id} className="p-4 flex items-center justify-between gap-2">
@@ -634,7 +640,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
         {/* Sister Tools Matrix (teenage.engineering hairline grid + linear spotlight) */}
         <section className="mt-14 border-t pt-8" style={{ borderColor: "var(--c-border)" }}>
           <div className="text-[0.8125rem] font-semibold " style={{ color: "var(--c-subtle)" }}>
-            CheckMyBlock Suite
+            CheckMyBlock suite
           </div>
           <div
             className="mt-4 grid gap-x-8 gap-y-2 sm:grid-cols-3"

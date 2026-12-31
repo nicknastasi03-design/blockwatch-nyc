@@ -19,7 +19,7 @@ export const FAQ: Array<{ q: string; a: string }> = [
   },
   {
     "q": "How do I check building violations by address in NYC?",
-    "a": "Type the address and open the Open Violations tab. It lists open housing violations from HPD for that one building, newest 50. It does not show Department of Buildings violations. Look those up in BIS or the DOB NOW Public Portal."
+    "a": "Type the address and open the Open violations tab. It lists open housing violations from HPD for that one building, newest 50. It does not show Department of Buildings violations. Look those up in BIS or the DOB NOW Public Portal."
   },
   {
     "q": "How do I see 311 complaints by address in NYC?",

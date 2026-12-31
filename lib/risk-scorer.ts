@@ -52,19 +52,19 @@ export function buildAddressReport(params: {
   const atLeast = (feed: string) => (feedStatuses.find((f) => f.name === feed)?.capped ? "At least " : "");
   if (permits.length > 0) {
     highlights.push(
-      `${atLeast("DOB Approved Permits")}${permits.length} active construction permit${permits.length > 1 ? "s" : ""} within 250 ft${heavyPermits ? ` (${heavyPermits} heavy: demolition, new building or sidewalk shed)` : ""}.`
+      `${atLeast("DOB approved permits")}${permits.length} active construction permit${permits.length > 1 ? "s" : ""} within 250 ft${heavyPermits ? ` (${heavyPermits} heavy: demolition, new building or sidewalk shed)` : ""}.`
     );
   }
   if (noiseCount > 0) {
-    highlights.push(`${atLeast("311 Complaints (180d)")}${noiseCount} noise complaint${noiseCount > 1 ? "s" : ""} to 311 nearby in the last 180 days.`);
+    highlights.push(`${atLeast("311 complaints (180d)")}${noiseCount} noise complaint${noiseCount > 1 ? "s" : ""} to 311 nearby in the last 180 days.`);
   }
   if (openHpd > 0) {
     highlights.push(
-      `${atLeast("HPD Building Violations")}${openHpd} open HPD housing violation${openHpd > 1 ? "s" : ""} on record (${classCHpd} immediately hazardous Class C).`
+      `${atLeast("HPD building violations")}${openHpd} open HPD housing violation${openHpd > 1 ? "s" : ""} on record (${classCHpd} immediately hazardous Class C).`
     );
   }
   if (liquorLicenses.length > 0) {
-    highlights.push(`${atLeast("NY Liquor Licenses")}${liquorLicenses.length} active liquor-licensed venue${liquorLicenses.length > 1 ? "s" : ""} within 250 ft.`);
+    highlights.push(`${atLeast("NY liquor licenses")}${liquorLicenses.length} active liquor-licensed venue${liquorLicenses.length > 1 ? "s" : ""} within 250 ft.`);
   }
   if (highlights.length === 0) {
     highlights.push(
