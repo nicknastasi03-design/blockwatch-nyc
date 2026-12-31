@@ -102,5 +102,10 @@ export const RELATED: Array<{ slug: string; name: string; what: string }> = [
     "slug": "fairrent",
     "name": "Fair Rent",
     "what": "compare the rent with the neighborhood"
+  },
+  {
+    "slug": "noise-complaints",
+    "name": "Loudest neighborhoods",
+    "what": "NYC areas ranked by 311 noise complaints"
   }
 ];
