@@ -3,15 +3,15 @@
 import { useCallback, useMemo } from "react";
 import CityMap, { type MapPlace } from "@/components/CityMap";
 import type { AddressReport } from "@/lib/types";
+import { niceAddress } from "@/lib/names";
 
 type Tab = "permits" | "311" | "hpd" | "liquor";
+// Three solid fills. The map is dark in both modes, so the "ink" dot is the map's light ink.
 const KINDS: Array<{ tab: Tab; label: string; one: string; many: string; color: string }> = [
-  { tab: "permits", label: "Permits", one: "work permit", many: "work permits", color: "#ffffff" },
-  { tab: "311", label: "311 complaints", one: "311 complaint", many: "311 complaints", color: "#ff8a7d" },
-  { tab: "liquor", label: "Liquor licenses", one: "liquor license", many: "liquor licenses", color: "#b9adff" },
+  { tab: "permits", label: "Permits", one: "work permit", many: "work permits", color: "#4fe3ad" },
+  { tab: "311", label: "311 complaints", one: "311 complaint", many: "311 complaints", color: "#f1f1ee" },
+  { tab: "liquor", label: "Liquor licenses", one: "liquor license", many: "liquor licenses", color: "#7f8785" },
 ];
-
-const tidy = (s: string) => s.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase());
 
 /** Every record at its real spot. Records at one address share a dot, and a bigger dot means more of them. */
 export default function BlockRadar({ report, onSelectCategory }: { report: AddressReport; onSelectCategory: (tab: Tab) => void }) {
@@ -21,14 +21,15 @@ export default function BlockRadar({ report, onSelectCategory }: { report: Addre
     const add = (tab: Tab, at: [number, number] | undefined, name: string, what: string) => {
       if (!at) return;
       const id = `${tab}|${at[0].toFixed(5)},${at[1].toFixed(5)}`;
-      const s = spots.get(id) ?? { id, p: at, n: tidy(name), c: KINDS.find((k) => k.tab === tab)!.color, count: 0, what: new Set<string>() };
+      const s = spots.get(id) ?? { id, p: at, n: niceAddress(name), c: KINDS.find((k) => k.tab === tab)!.color, count: 0, what: new Set<string>() };
       s.count++;
       s.what.add(what);
       spots.set(id, s);
     };
-    report.permits.forEach((x) => add("permits", x.at, x.address, x.jobType));
     report.complaints311.forEach((x) => add("311", x.at, x.address, x.complaintType));
     report.liquorLicenses.forEach((x) => add("liquor", x.at, x.businessName, x.licenseType));
+    // Last drawn is on top. Permits go last so the many 311 dots can't bury them when zoomed out.
+    report.permits.forEach((x) => add("permits", x.at, x.address, x.jobType));
     return [...spots.values()].map((s) => {
       const k = KINDS.find((x) => s.id.startsWith(x.tab + "|"))!;
       return { id: s.id, p: s.p, n: s.n, c: s.c, size: Math.min(2, 1 + (s.count - 1) * 0.12), t: `${s.count} ${s.count === 1 ? k.one : k.many}: ${[...s.what].slice(0, 3).join(", ")}` };

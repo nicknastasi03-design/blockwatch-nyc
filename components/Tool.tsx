@@ -24,6 +24,7 @@ import BlockRadar from "@/components/BlockRadar";
 import GetHelp from "@/components/GetHelp";
 import MotionShell from "@/components/MotionShell";
 import ToolModel, { ToolLcd } from "@/components/ToolModel";
+import { nice, niceAddress } from "@/lib/names";
 
 interface Suggestion {
   label: string;
@@ -41,17 +42,17 @@ const EXAMPLES = [
 
 type TabKey = "permits" | "311" | "hpd" | "liquor";
 
-const RISK_STYLE: Record<
-  AddressReport["riskLevel"],
-  { ring: string; label: string }
-> = {
-  Low: { ring: "var(--c-accent)", label: "Low Disruption" },
-  Moderate: { ring: "#c9a21b", label: "Moderate Disruption" },
-  Elevated: { ring: "#c98a1b", label: "Elevated Disruption" },
-  High: { ring: "#a3281f", label: "High Disruption" },
+const DIDNT_LOAD = "City records didn't load. Try again.";
+
+// The ring is always mint. The words beside it say how much disruption there is.
+const RISK_LABEL: Record<AddressReport["riskLevel"], string> = {
+  Low: "Low Disruption",
+  Moderate: "Moderate Disruption",
+  Elevated: "Elevated Disruption",
+  High: "High Disruption",
 };
 
-function ScoreRing({ score, color }: { score: number; color: string }) {
+function ScoreRing({ score }: { score: number }) {
   const r = 38;
   const c = 2 * Math.PI * r;
   return (
@@ -63,7 +64,7 @@ function ScoreRing({ score, color }: { score: number; color: string }) {
           cy="50"
           r={r}
           fill="none"
-          stroke={color}
+          stroke="var(--c-mint)"
           strokeWidth="8"
           strokeLinecap="round"
           strokeDasharray={c}
@@ -208,12 +209,17 @@ export default function Tool({ children }: { children?: ReactNode }) {
     }
   }
 
-  const riskStyle = report ? RISK_STYLE[report.riskLevel] : null;
   const openHpd =
     report?.hpdViolations.filter((v) => v.status.toLowerCase() === "open").length ?? 0;
 
+  // A source that didn't answer. An address with no building ID is not a failure: HPD is just not checked.
+  const failed = (...feeds: string[]) =>
+    !!report?.feedStatuses.some((s) => !s.ok && s.error !== NO_BIN && (!feeds.length || feeds.includes(s.name)));
+  const feedFailed = failed();
+  const permitsFailed = failed("DOB Approved Permits", "Scaffolding / Sheds");
+
   const plus = (feed: string, n: number) =>
-    report?.feedStatuses.find((s) => s.name === feed)?.capped ? `${n}+` : n;
+    !n && failed(feed) ? "n/a" : report?.feedStatuses.find((s) => s.name === feed)?.capped ? `${n}+` : n;
 
   const tabs: {
     key: TabKey;
@@ -222,7 +228,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
     icon: typeof Construction;
   }[] = report
     ? [
-        { key: "permits", label: "Permits & Sheds", count: plus("DOB Approved Permits", report.permits.length), icon: Construction },
+        { key: "permits", label: "Permits & Sheds", count: !report.permits.length && permitsFailed ? "n/a" : plus("DOB Approved Permits", report.permits.length), icon: Construction },
         { key: "311", label: "311 Complaints", count: plus("311 Complaints (180d)", report.complaints311.length), icon: Volume2 },
         { key: "hpd", label: "Open Violations", count: plus("HPD Building Violations", openHpd), icon: FileWarning },
         { key: "liquor", label: "Liquor Licenses", count: plus("NY Liquor Licenses", report.liquorLicenses.length), icon: Wine },
@@ -244,7 +250,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
               className="text-[0.8125rem] font-semibold "
               style={{ color: "var(--c-accent)" }}
             >
-              NYC Pre-Lease &amp; Block Intelligence
+              From city permit and 311 records
             </div>
             <h1 data-reveal-text className="dk-display text-4xl font-semibold sm:text-5xl">
               <span className="line-mask">
@@ -262,7 +268,15 @@ export default function Tool({ children }: { children?: ReactNode }) {
 
           <ToolModel slug="blockwatch" />
           <div className="nn-deck">
-            <ToolLcd label={report?.location.label.split(",")[0]} value={report ? `${report.riskScore}/100` : undefined} note={report ? `${report.riskLevel} disruption within 250 ft` : loading ? "Reading city and state records" : "Enter an address to inspect the block"} busy={loading} />
+            {loading ? (
+              <ToolLcd value="Checking" note="Enter an address to inspect it" busy />
+            ) : !report ? (
+              <ToolLcd value="Which block?" note="Enter an address to inspect it" />
+            ) : feedFailed ? (
+              <ToolLcd label={nice(report.location.label.split(",")[0])} value="Not available" note={DIDNT_LOAD} />
+            ) : (
+              <ToolLcd label={nice(report.location.label.split(",")[0])} value={`${report.riskScore}/100`} note={`${report.riskLevel} disruption within 250 ft`} />
+            )}
             <div className="nn-ctl">
             <form
               onSubmit={(e) => {
@@ -313,7 +327,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
                       >
                         <span className="flex items-center gap-2 font-medium">
                           <MapPin className="h-3.5 w-3.5 shrink-0" style={{ color: "var(--c-accent)" }} />
-                          {s.label}
+                          {niceAddress(s.label)}
                         </span>
                         <span className="text-xs" style={{ color: "var(--c-subtle)" }}>
                           {s.neighbourhood || s.borough}
@@ -327,7 +341,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
 
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="text-[0.8125rem] " style={{ color: "var(--c-subtle)" }}>
-                Presets:
+                Try:
               </span>
               {EXAMPLES.map((addr) => (
                 <button
@@ -352,7 +366,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
         )}
 
         {/* Two-Column Inspection Ledger */}
-        {report && riskStyle && (
+        {report && (
           <section ref={resultsRef} className="mt-10 grid gap-8 lg:grid-cols-[320px_1fr]">
             {/* Left Sidebar: Score, Radar & Summary */}
             <aside className="space-y-4">
@@ -374,13 +388,13 @@ export default function Tool({ children }: { children?: ReactNode }) {
                 </div>
 
                 <div className="flex items-center gap-4">
-                  <ScoreRing score={report.riskScore} color={riskStyle.ring} />
+                  {!feedFailed && <ScoreRing score={report.riskScore} />}
                   <div>
                     <div className="text-[0.8125rem] font-semibold">
-                      {riskStyle.label}
+                      {feedFailed ? "No score" : RISK_LABEL[report.riskLevel]}
                     </div>
                     <h2 className="dk-display mt-1 text-xl font-semibold">
-                      {report.location.label.split(",")[0]}
+                      {nice(report.location.label.split(",")[0])}
                     </h2>
                     <div className="text-xs" style={{ color: "var(--c-muted)" }}>
                       {report.location.borough} {report.location.postalcode}
@@ -388,8 +402,10 @@ export default function Tool({ children }: { children?: ReactNode }) {
                   </div>
                 </div>
 
+                {feedFailed && <p className="text-sm font-semibold text-[var(--c-warn)]">Some city records didn't load, so there is no score. The lists show what did load.</p>}
+
                 <p className="text-sm leading-relaxed" style={{ color: "var(--c-muted)" }}>
-                  {report.headline}
+                  {feedFailed ? "" : report.headline}
                 </p>
 
                 <ul className="space-y-1.5 border-t pt-3 text-xs" style={{ borderColor: "var(--c-border)", color: "var(--c-muted)" }}>
@@ -502,12 +518,12 @@ export default function Tool({ children }: { children?: ReactNode }) {
               <div className="nn-sheet divide-y overflow-hidden" style={{ borderColor: "var(--c-border)" }}>
                 {activeTab === "permits" &&
                   (report.permits.length === 0 ? (
-                    <EmptyRow text="No active DOB or sidewalk shed permits returned within 250 ft." />
+                    <EmptyRow text={permitsFailed ? DIDNT_LOAD : "No active DOB or sidewalk shed permits returned within 250 ft."} />
                   ) : (
                     report.permits.map((p) => (
                       <div key={p.id} className="p-4 space-y-1">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-sm font-semibold">{p.address}</span>
+                          <span className="text-sm font-semibold">{niceAddress(p.address)}</span>
                           <span
                             className="font-mono text-[0.6875rem] font-semibold"
                             style={{ color: "var(--c-accent)" }}
@@ -529,7 +545,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
 
                 {activeTab === "311" &&
                   (report.complaints311.length === 0 ? (
-                    <EmptyRow text="No 311 complaints returned within 250 ft in the last 180 days." />
+                    <EmptyRow text={failed("311 Complaints (180d)") ? DIDNT_LOAD : "No 311 complaints returned within 250 ft in the last 180 days."} />
                   ) : (
                     report.complaints311.map((c) => (
                       <div key={c.id} className="p-4 space-y-1">
@@ -545,7 +561,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
                           </p>
                         )}
                         <div className="font-mono text-[0.6875rem]" style={{ color: "var(--c-subtle)" }}>
-                          {c.address} · {c.status}
+                          {niceAddress(c.address)} · {c.status}
                         </div>
                       </div>
                     ))
@@ -557,6 +573,8 @@ export default function Tool({ children }: { children?: ReactNode }) {
                       text={
                         report.feedStatuses.some((f) => f.error === NO_BIN)
                           ? "We could not match this address to a building ID, so HPD violations were not checked."
+                          : failed("HPD Building Violations")
+                          ? DIDNT_LOAD
                           : "No open HPD housing violations returned for this building."
                       }
                     />
@@ -581,14 +599,14 @@ export default function Tool({ children }: { children?: ReactNode }) {
 
                 {activeTab === "liquor" &&
                   (report.liquorLicenses.length === 0 ? (
-                    <EmptyRow text="No active NY State Liquor Authority licenses matched nearby." />
+                    <EmptyRow text={failed("NY Liquor Licenses") ? DIDNT_LOAD : "No active NY State Liquor Authority licenses matched nearby."} />
                   ) : (
                     report.liquorLicenses.map((l) => (
                       <div key={l.id} className="p-4 flex items-center justify-between gap-2">
                         <div>
-                          <div className="text-sm font-semibold">{l.businessName}</div>
+                          <div className="text-sm font-semibold">{nice(l.businessName)}</div>
                           <div className="text-xs" style={{ color: "var(--c-subtle)" }}>
-                            {l.address}
+                            {niceAddress(l.address)}
                           </div>
                         </div>
                         <span className="font-mono text-[0.6875rem]" style={{ color: "var(--c-muted)" }}>
