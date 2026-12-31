@@ -36,10 +36,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" suppressHydrationWarning className="scroll-smooth">
       <head>
-        <link rel="stylesheet" href="/blockwatch/motion.css?v=1" />
+        <link rel="stylesheet" href="/blockwatch/motion.css?v=2" />
         {/* plain script, not next/script: the page-to-page move starts before first paint */}
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}
-        <script src="/blockwatch/motion.js?v=1" />
+        <script src="/blockwatch/motion.js?v=2" />
       </head>
       <body
         data-cat="neighborhood"
