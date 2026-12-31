@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Libre_Franklin } from "next/font/google";
+import { Archivo } from "next/font/google";
 import "./globals.css";
 import "./nycnow.css";
 import NycNowBar from "@/components/NycNowBar";
 import { SITE } from "@/lib/seo";
 
-const body = Libre_Franklin({ variable: "--font-body", subsets: ["latin"] });
+const body = Archivo({ variable: "--font-body", subsets: ["latin"], axes: ["wdth"] });
 
 const SITE_URL = SITE.url;
 const TITLE = SITE.title;
@@ -29,13 +29,20 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#e9e9e7",
+  themeColor: "#94d4ff",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" suppressHydrationWarning className="scroll-smooth">
+      <head>
+        <link rel="stylesheet" href="/blockwatch/motion.css?v=1" />
+        {/* plain script, not next/script: the page-to-page move starts before first paint */}
+        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
+        <script src="/blockwatch/motion.js?v=1" />
+      </head>
       <body
+        data-cat="neighborhood"
         className={`${body.variable} min-h-screen antialiased`}
       >
         <NycNowBar current="blockwatch" />

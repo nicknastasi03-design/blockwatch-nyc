@@ -1,14 +1,14 @@
 /* Get help, for the apps (GetHelp.tsx) and the static pages (help.js). Source of truth: nycnow/shared/help/help.css.
    The apps name their colors --c-*, the static pages don't, so both are read here. */
-.gh { --gh-ink: var(--c-ink, var(--ink)); --gh-text: var(--c-ink, var(--text)); --gh-muted: var(--c-muted, var(--muted)); --gh-line: var(--c-border, var(--line)); --gh-mint: var(--c-mint, var(--mint)); --gh-display: var(--font-body, "Libre Franklin"), "Franklin Fallback", system-ui, sans-serif;
-  margin-top: 3rem; padding-top: 1.25rem; border-top: 6px solid var(--gh-mint); color: var(--gh-ink); scroll-margin-top: 4.5rem; }
-.gh h2 { font: 600 clamp(1.5rem, 2.6vw, 2.125rem)/1.1 var(--gh-display); letter-spacing: -0.03em; margin: 0; }
+.gh { --gh-ink: var(--c-ink, var(--ink)); --gh-text: var(--c-ink, var(--text)); --gh-muted: var(--c-muted, var(--muted)); --gh-line: var(--c-border, var(--line)); --gh-mint: var(--c-mint, var(--mint)); --gh-display: var(--font-body, "Archivo"), "Franklin Fallback", system-ui, sans-serif;
+  margin-top: 3rem; padding-top: 1.25rem; border-top: 4px solid var(--gh-ink); color: var(--gh-ink); scroll-margin-top: 4.5rem; }
+.gh h2 { font: 830 clamp(2rem, 2.6vw, 2.25rem)/1.02 var(--gh-display); font-stretch: 82%; letter-spacing: -0.01em; margin: 0; }
 .gh-head { margin-bottom: 1rem; }
 .gh-head p { margin: 0.5rem 0 0; max-width: 44rem; color: var(--gh-muted); }
 .gh-list { list-style: none; margin: 1.25rem 0 0; padding: 0; }
 .gh-row { display: grid; gap: 0.75rem 2rem; padding: 1.25rem 0; border-top: 1px solid var(--gh-line); }
 .gh-row p, .gh-row dl, .gh-row dd { margin: 0; }
-.gh h3 { display: flex; gap: 0.625rem; margin: 0; font: 600 1.1875rem/1.25 var(--gh-display); letter-spacing: -0.02em; }
+.gh h3 { display: flex; gap: 0.625rem; margin: 0; font: 830 1.3125rem/1.2 var(--gh-display); font-stretch: 82%; }
 .gh-n { color: var(--gh-muted); font-variant-numeric: tabular-nums; }
 .gh-name p { margin-top: 0.25rem; font-size: 0.875rem; color: var(--gh-muted); }
 .gh-what { max-width: 40rem; font-size: 0.9375rem; line-height: 1.55; color: var(--gh-text); }
@@ -19,7 +19,7 @@
 .gh-go { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; }
 .gh-go p { display: grid; }
 .gh-go p span { font-size: 0.8125rem; color: var(--gh-muted); }
-.gh-tel { display: inline-flex; align-items: center; min-height: 44px; font: 600 1.375rem/1 var(--gh-display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--gh-ink); text-decoration: none; }
+.gh-tel { display: inline-flex; align-items: center; min-height: 44px; font: 850 1.875rem/1 var(--gh-display); font-stretch: 78%; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--gh-ink); text-decoration: none; }
 .gh-tel:hover { text-decoration: underline; text-decoration-color: var(--gh-mint); text-underline-offset: 5px; }
 .gh-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.9375rem; font-weight: 600; color: var(--gh-ink); text-decoration: underline; text-decoration-color: var(--gh-mint); text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .gh-more { border-block: 1px solid var(--gh-line); }
@@ -37,4 +37,41 @@ section.gh[data-help] { margin-top: 0; padding-bottom: clamp(3rem, 6vw, 5rem); }
 @media (min-width: 900px) {
   .gh-row { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr) minmax(12rem, 3fr); }
   .gh-go { display: grid; align-content: start; margin-top: -0.625rem; }
+}
+
+/* ---------- look B (pages with body.page-tool): the block is a band of the page's own colour ----------
+   .sheet renames the colour tokens for paper, so the category's own are held here, at body level, and handed back. */
+body.page-tool { --g-on: var(--on); --g-key: var(--key); --g-edge: var(--edge); --g-sel: var(--sel); --g-selt: var(--selt); }
+body.page-tool .sheet section.gh[data-help], body.page-tool section.gh[data-help] {
+  --ink: var(--g-on); --on: var(--g-on); --text: var(--g-on); --muted: var(--g-on); --key: var(--g-key); --edge: var(--g-edge); --soft: var(--g-key); --mid: var(--g-edge); --sel: var(--g-sel); --selt: var(--g-selt);
+  --gh-ink: var(--g-on); --gh-text: var(--g-on); --gh-muted: var(--g-on); --gh-line: color-mix(in srgb, var(--g-on) 35%, transparent); --gh-mint: var(--g-on); --gh-display: var(--face);
+  background: var(--c); color: var(--g-on); border: 0; margin: 0 calc(50% - 50vw) 56px; padding: 30px calc(50vw - 50%) 36px; scroll-margin-top: 60px; }
+body.page-tool section.gh :focus-visible { outline-color: var(--g-on); }
+body.page-tool section.gh h2 { font: 860 clamp(2.75rem, 12vw, 4rem)/0.94 var(--face); font-stretch: 76%; letter-spacing: -0.01em; color: var(--g-on); }
+body.page-tool section.gh .gh-head p { margin-top: 10px; font-size: 1.0625rem; font-weight: 500; }
+body.page-tool section.gh .keys { display: flex; flex-wrap: wrap; gap: 10px 8px; }
+body.page-tool section.gh .keys label { flex: 1 1 auto; }
+body.page-tool section.gh .keys span { min-height: 52px; padding: 6px 14px; white-space: normal; text-align: center; }
+body.page-tool section.gh .gh-list { margin-top: 26px; }
+body.page-tool section.gh .gh-row { border-top: 4px solid var(--g-on); padding: 14px 0 26px; }
+body.page-tool section.gh h3 { align-items: baseline; gap: 12px; font: 830 1.5rem/1.08 var(--face); font-stretch: 80%; letter-spacing: 0; }
+body.page-tool section.gh .gh-n { font: 860 3rem/0.85 var(--face); font-stretch: 70%; color: var(--g-on); }
+body.page-tool section.gh .gh-name p { font-size: 0.875rem; margin-top: 6px; }
+body.page-tool section.gh .gh-what { font-size: 1rem; }
+body.page-tool section.gh .gh-row .gh-when { font-weight: 800; font-size: 1.0625rem; }
+body.page-tool section.gh .gh-what dl { font-size: 0.875rem; gap: 3px; }
+body.page-tool section.gh .gh-what dt { font-weight: 800; }
+body.page-tool section.gh .gh-tel { font: 860 2.25rem/1 var(--face); font-stretch: 76%; letter-spacing: 0; }
+body.page-tool section.gh .gh-go p span { font-size: 0.875rem; margin-bottom: 4px; }
+body.page-tool section.gh .gh-link { font-weight: 750; font-size: 1rem; text-decoration-color: currentColor; }
+body.page-tool section.gh .gh-more { border-block: 4px solid var(--g-on); margin-top: 8px; }
+body.page-tool section.gh .gh-more summary { min-height: 56px; font-weight: 750; }
+body.page-tool section.gh .gh-more summary::after { font: 700 1.5rem/1 var(--face); color: var(--g-on); }
+body.page-tool section.gh .gh-more .gh-list { margin-top: 0; }
+body.page-tool section.gh .gh-more .gh-row { border-top: 1px solid var(--gh-line); }
+body.page-tool section.gh .gh-note { font-size: 0.875rem; margin-top: 18px; }
+@media (min-width: 900px) {
+  body.page-tool section.gh .keys label { flex: 0 1 auto; }
+  body.page-tool section.gh .gh-row { grid-template-columns: minmax(0, 4fr) minmax(0, 6fr) minmax(13rem, 3fr); gap: 2rem; }
+  body.page-tool section.gh .gh-go { margin-top: 0; }
 }

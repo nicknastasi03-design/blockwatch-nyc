@@ -6,11 +6,12 @@ import type { AddressReport } from "@/lib/types";
 import { niceAddress } from "@/lib/names";
 
 type Tab = "permits" | "311" | "hpd" | "liquor";
-// Three solid fills. The map is dark in both modes, so the "ink" dot is the map's light ink.
-const KINDS: Array<{ tab: Tab; label: string; one: string; many: string; color: string }> = [
-  { tab: "permits", label: "Permits", one: "work permit", many: "work permits", color: "#4fe3ad" },
-  { tab: "311", label: "311 complaints", one: "311 complaint", many: "311 complaints", color: "#f1f1ee" },
-  { tab: "liquor", label: "Liquor licenses", one: "liquor license", many: "liquor licenses", color: "#7f8785" },
+// Told apart by letter and by fill: solid, open ring, tint. The shared map reads these three codes that way,
+// in the category colour, in both modes.
+const KINDS: Array<{ tab: Tab; label: string; one: string; many: string; color: string; k: string }> = [
+  { tab: "permits", label: "Permits", one: "work permit", many: "work permits", color: "#4fe3ad", k: "P" },
+  { tab: "311", label: "311 complaints", one: "311 complaint", many: "311 complaints", color: "#33443d", k: "C" },
+  { tab: "liquor", label: "Liquor licenses", one: "liquor license", many: "liquor licenses", color: "#a9c2b7", k: "L" },
 ];
 
 /** Every record at its real spot. Records at one address share a dot, and a bigger dot means more of them. */
@@ -32,23 +33,23 @@ export default function BlockRadar({ report, onSelectCategory }: { report: Addre
     report.permits.forEach((x) => add("permits", x.at, x.address, x.jobType));
     return [...spots.values()].map((s) => {
       const k = KINDS.find((x) => s.id.startsWith(x.tab + "|"))!;
-      return { id: s.id, p: s.p, n: s.n, c: s.c, size: Math.min(2, 1 + (s.count - 1) * 0.12), t: `${s.count} ${s.count === 1 ? k.one : k.many}: ${[...s.what].slice(0, 3).join(", ")}` };
+      return { id: s.id, p: s.p, n: s.n, c: s.c, k: k.k, size: Math.min(1.5, 1 + (s.count - 1) * 0.06), t: `${s.count} ${s.count === 1 ? k.one : k.many}: ${[...s.what].slice(0, 3).join(", ")}` };
     });
   }, [report]);
   const me = useMemo(() => [lat, lng] as [number, number], [lat, lng]);
   const pick = useCallback((id: string) => onSelectCategory(id.split("|")[0] as Tab), [onSelectCategory]);
 
   return (
-    <div className="nn-screen space-y-3 p-4">
-      <p className="text-[0.8125rem] font-semibold" style={{ color: "var(--c-ink)" }}>What&apos;s around the building</p>
-      <CityMap base="/blockwatch" label="Map of permits, complaints and licenses near this address" me={me} places={places} miles={0.07} onSelect={pick} plain />
-      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs" style={{ color: "var(--c-ink)" }}>
+    <section aria-labelledby="around-heading" className="min-w-0">
+      <h2 id="around-heading" className="dk-display cb-h2">What&apos;s around the building</h2>
+      <ul className="cb-legend" aria-label="Map key">
         {KINDS.map((k) => (
-          <li key={k.tab} className="flex items-center gap-1.5">
-            <i className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: k.color }} /> {k.label}
+          <li key={k.tab}>
+            <i data-kind={k.tab}>{k.k}</i> {k.label}
           </li>
         ))}
       </ul>
-    </div>
+      <CityMap base="/blockwatch" label="Map of permits, complaints and licenses near this address" me={me} places={places} miles={0.07} onSelect={pick} plain />
+    </section>
   );
 }

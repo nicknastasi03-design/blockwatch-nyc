@@ -41,7 +41,7 @@ export default function Faq(): ReactNode {
   return (
     <>
       <section aria-labelledby="checks-heading" className="mt-14">
-        <h2 id="checks-heading" className="dk-display text-2xl font-semibold sm:text-3xl">
+        <h2 id="checks-heading" className="dk-display text-[2rem]">
           What this report checks
         </h2>
         <div className="nn-sheet mt-4 divide-y divide-[var(--c-border)] text-sm leading-relaxed">
@@ -49,7 +49,7 @@ export default function Faq(): ReactNode {
             <div key={c.record} className="grid gap-2 px-4 py-4 sm:grid-cols-[12rem_1fr] sm:px-5">
               <div>
                 <h3 className="text-base font-semibold">{c.record}</h3>
-                <a href={c.url} className="text-[var(--c-accent)] underline underline-offset-4">
+                <a href={c.url} className="inline-flex min-h-11 items-center underline decoration-[var(--c)] decoration-[3px] underline-offset-4">
                   {c.source}
                 </a>
               </div>
@@ -85,27 +85,27 @@ export default function Faq(): ReactNode {
             water get no time. See{" "}
             <a
               href="https://www.nyc.gov/site/hpd/services-and-information/clear-violations.page"
-              className="text-[var(--c-accent)] underline underline-offset-4"
+              className="underline"
             >
               HPD correction times
             </a>
             . For DOB violations and the Certificate of Occupancy, use{" "}
             <a
               href="https://www.nyc.gov/site/buildings/tenant/get-building-history.page"
-              className="text-[var(--c-accent)] underline underline-offset-4"
+              className="underline"
             >
               the Buildings Department&apos;s building history guide
             </a>
             . Before you sign, also look up{" "}
-            <a href="https://nycnow.app/landlord" className="text-[var(--c-accent)] underline underline-offset-4">
+            <a href="https://nycnow.app/landlord" className="underline">
               the building&apos;s housing court cases
             </a>
             , whether{" "}
-            <a href="https://nycnow.app/rent" className="text-[var(--c-accent)] underline underline-offset-4">
+            <a href="https://nycnow.app/rent" className="underline">
               the apartment may be rent-stabilized
             </a>{" "}
             and{" "}
-            <a href="https://nycnow.app/heat" className="text-[var(--c-accent)] underline underline-offset-4">
+            <a href="https://nycnow.app/heat" className="underline">
               what the heat law requires
             </a>
             .
@@ -113,15 +113,15 @@ export default function Faq(): ReactNode {
         </div>
       </section>
       <section aria-labelledby="faq-heading" className="mt-14">
-        <h2 id="faq-heading" className="dk-display text-2xl font-semibold sm:text-3xl">
+        <h2 id="faq-heading" className="dk-display text-[2rem]">
           Questions
         </h2>
         <div className="nn-sheet mt-4 divide-y divide-[var(--c-border)]">
           {FAQ.map((f) => (
             <details key={f.q} className="group px-4 py-3 sm:px-5">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold [&::-webkit-details-marker]:hidden">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 font-semibold [&::-webkit-details-marker]:hidden">
                 <h3 className="text-base">{f.q}</h3>
-                <span aria-hidden="true" className="text-[var(--c-muted)] transition-transform group-open:rotate-45">
+                <span aria-hidden="true" className="text-2xl leading-none text-[var(--c-muted)] transition-transform group-open:rotate-45">
                   +
                 </span>
               </summary>
@@ -131,13 +131,13 @@ export default function Faq(): ReactNode {
         </div>
       </section>
       <section aria-labelledby="related-heading" className="mt-10">
-        <h2 id="related-heading" className="dk-display text-2xl font-semibold sm:text-3xl">
+        <h2 id="related-heading" className="dk-display text-[2rem]">
           Related tools
         </h2>
-        <ul className="mt-3 space-y-2 text-sm text-[var(--c-muted)]">
+        <ul className="mt-3 text-[0.9375rem] text-[var(--c-muted)]">
           {RELATED.map((r) => (
             <li key={r.slug}>
-              <a href={`https://nycnow.app/${r.slug}`} className="inline-block py-1 font-semibold text-[var(--c-accent)] hover:underline">
+              <a href={`https://nycnow.app/${r.slug}`} className="inline-flex min-h-11 items-center font-semibold">
                 {r.name}
               </a>
               : {r.what}
