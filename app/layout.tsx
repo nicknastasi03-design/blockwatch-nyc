@@ -39,7 +39,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <link rel="stylesheet" href="/blockwatch/motion.css?v=2" />
         {/* plain script, not next/script: the page-to-page move starts before first paint */}
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}
-        <script src="/blockwatch/motion.js?v=3" />
+        <script src="/blockwatch/motion.js?v=4" />
       </head>
       <body
         data-cat="neighborhood"
