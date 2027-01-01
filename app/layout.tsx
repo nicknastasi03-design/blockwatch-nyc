@@ -40,6 +40,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {/* plain script, not next/script: the page-to-page move starts before first paint */}
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}
         <script src="/blockwatch/motion.js?v=5" />
+        <script src="/blockwatch/share.js?v=1" defer />
       </head>
       <body
         data-cat="neighborhood"

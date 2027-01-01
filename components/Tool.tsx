@@ -242,7 +242,7 @@ export default function Tool({ children }: { children?: ReactNode }) {
             ) : feedFailed ? (
               <ToolLcd label={street} value="Not available" note={DIDNT_LOAD} />
             ) : (
-              <ToolLcd label={`${street}. Block score ${report.riskScore}/100`} value={report.riskLevel} note="disruption within 250 ft" />
+              <ToolLcd label={`${street}. Block score ${report.riskScore}/100`} value={report.riskLevel} note="disruption within 250 ft" share={{ slug: "blockwatch", title: street, answer: `${report.riskLevel} disruption`, notes: [`Block score ${report.riskScore} out of 100, from permits, sheds, complaints and liquor licenses within about 250 ft.`, "A reading of city records, not a judgment of any building or owner."], q: `&address=${encodeURIComponent(report.location.label)}` }} />
             )}
             <div className="nn-ctl">
               <p role="alert" className="sr-only">{error}</p>
